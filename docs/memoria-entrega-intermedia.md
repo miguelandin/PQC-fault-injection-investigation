@@ -228,14 +228,14 @@ Fase 0 por ser la base reproducible de todo lo demás. La Fase 0 queda
 **completada y validada**.
 
 ### Planificación actualizada hasta la entrega final (15/12)
-| Semana | Fechas | Hito |
-| --- | --- | --- |
-| — | 7–10 nov | **Fase 0 completada** (harness de inyección validado) + memoria intermedia |
-| 1 | 11–17 nov | Fase 1: Dilithium (`pqm4`) en QEMU (casos válido/inválido) e inicio de la automatización de la inyección sobre su verificación |
-| 2 | 18–24 nov | Fase 2: campaña de inyección sobre el bloque de verificación; mapa de puntos explotables |
-| 3 | 25 nov–1 dic | Fase 3: diseño e implementación de contramedidas (*hardening*) |
-| 4 | 2–8 dic | Repetición de la campaña sobre el código endurecido; métricas de eficacia y coste |
-| 5 | 9–15 dic | Conclusiones, memoria final y presentación. **Entrega: 15/12 23:59** |
+| Semana | Fechas       | Hito                                                                                                                           |
+| ------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| —      | 7–10 nov     | **Fase 0 completada** (harness de inyección validado) + memoria intermedia                                                     |
+| 1      | 11–17 nov    | Fase 1: Dilithium (`pqm4`) en QEMU (casos válido/inválido) e inicio de la automatización de la inyección sobre su verificación |
+| 2      | 18–24 nov    | Fase 2: campaña de inyección sobre el bloque de verificación; mapa de puntos explotables                                       |
+| 3      | 25 nov–1 dic | Fase 3: diseño e implementación de contramedidas (*hardening*)                                                                 |
+| 4      | 2–8 dic      | Repetición de la campaña sobre el código endurecido; métricas de eficacia y coste                                              |
+| 5      | 9–15 dic     | Conclusiones, memoria final y presentación. **Entrega: 15/12 23:59**                                                           |
 
 ---
 

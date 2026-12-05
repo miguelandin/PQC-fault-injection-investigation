@@ -41,3 +41,12 @@ Herramienta de IA: Claude (Anthropic)
          (secciones 1-8 + anexos), con las 4 capturas en docs/assets/ (fig1-fig4).
          Tareas con IA: redaccion y maquetado del documento. Verificacion: contenido
          contrastado con la evidencia real de la Fase 0 aportada por el alumno.
+- 18:25  "actualizar fuentes": repo al dia (commit 6dede85). Las 3 fuentes rastreadas sin cambios
+         (los 2 .md identicos; CHANGELOG.md sigue vacio). Detectadas DOS memorias descompasadas en
+         docs/: "Memoria intermedia.md" (autor Miguel Cabrera Landin, con cita CARDIS pero
+         secciones 3/4/5 pendientes) y "memoria-entrega-intermedia.md" (completa, con evidencia).
+         Consolidada en la version completa: autor Miguel Cabrera Landin + cita CARDIS
+         (Calle Viera, Berzati, Heydemann; IACR ePrint 2023/1796).
+- 18:33  "actualizar fuentes": repo al dia (commit e60d347). Fuentes rastreadas sin cambios; el
+         alumno elimino la memoria duplicada (queda solo memoria-entrega-intermedia.md).
+         CHANGELOG.md seguia vacio -> generado borrador a partir del historial y los avances.
