@@ -4,6 +4,33 @@ Registro de avances de la investigación *Inyección de fallos sobre la
 verificación de firmas PQC en emulación y diseño de contramedidas de software*.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/).
 
+## [2026-12-07]
+### Añadido
+- **Fase B — inyección de fallos sobre ML-DSA-44 real** (`pqm4`, implementación
+  `m4f`, Dilithium2) en QEMU `mps2-an386`, en `experiments/faseB-mldsa44/`:
+  firmware objetivo (`fi_target.c`), script de compilación (`build.sh`),
+  campaña (`inject.py`) y evidencias (`results/results.csv`,
+  `results/injection_log.txt`).
+- `pqm4` como submódulo en `third_party/pqm4`, fijado al commit `0dd10ee`.
+- Resultados sobre firma alterada (byte 0 de c̃): baseline RECHAZADA; **salto
+  de instrucción en `0x4dd0` → ACEPTADA**; **corrupción de `r0` en `0x4dd6` →
+  ACEPTADA**; inversión del flag Z en el bucle de comparación (1 fallo) →
+  RECHAZADA.
+- Barrido de salto de instrucción sobre las 173 instrucciones de
+  `crypto_sign_verify_ctx`: 145 RECHAZADA, 26 sin veredicto, 2 ACEPTADA
+  (`0x4dd0` y `0x4c9e`; esta última por lectura de una c̃ válida residual en
+  pila).
+### Cambiado
+- Se usa la plataforma `mps2-an386` nativa de `pqm4` (HAL y *linker script*
+  propios) en lugar del `startup.c`/`link.ld` de la Fase 0.
+- El objetivo del trabajo pasa de "objetivo de control" a **implementación real
+  de ML-DSA**; el argumento de transferencia (CARDIS 2023) queda solo para la
+  validación física (O6).
+
+## [2026-12-05]
+### Añadido
+- Plan de trabajo de la entrega final (`docs/plan-final.md`).
+
 ## [2026-11-09]
 ### Añadido
 - **Fase 0 completada:** *harness* de inyección de fallos determinista y

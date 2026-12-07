@@ -1,0 +1,253 @@
+### baseline @ -: RECHAZADA
+Reset_Handler () at common/mps2/startup_MPS2.S:119
+119	    ldr   r1, =__bss_start__
+Breakpoint 1 at 0x4b78: file /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c, line 283.
+
+Breakpoint 1, crypto_sign_verify_ctx (sig=sig@entry=0xb2fc <sig> "\376N\230\354E\215\331\314\377\325*\213\235'K\340\r_\326\213\350\330?>\360[\017\356\025葞\237\006\357\345z\3661B\221\336L\224\025\035:Az\233$\264\025T9\273CB\233\252\200?\026\243\316SP\354\323\034\n\024\324.\376\376$\376\343\374tG\024\207\354p\034uY\201󾖹\203M\216xɾ\310ϖ\031\201\001\224\210\305ƹ\261\262(*\317\\\327\365\240\375\177{\345\356\220+\225u\200*\177\240\352nc\205\210\374\351\362OS\255\212\276\037X\036\004\266\260F\306\313\022U\327'N.]\325\336\021\024\345\350\351\254\016\024\tnO\307\034?7b/k\n\032\351\271\3248\030;\25688\232\324\322v\204", <incomplete sequence \317>..., siglen=2420, m=m@entry=0x8aa0 <msg> "Firmware v1.0 - actualizacion OTA", mlen=mlen@entry=33, ctx=ctx@entry=0x0 <__isr_vector>, ctxlen=ctxlen@entry=0, pk=pk@entry=0xaddc <pk> "T@\274\261\203!9\303^\201\341Q\227l\\\343ŵ\027x\245gZI/\214\030w\362\217Ŗ\017\2569\223\375\245\255xf0\v=P\300粃\323\bu\336ַ\305\330K\326F~\337~\260G\274.\231J\314[\313\304\363#\270<\353w\025[\257vl\214l\351\300B\\\004\005\346FX\237\326<\327\362j\345\3577PͶ\305@\213\2227Z[S@\354\327\271q`\200\250\215՛2\"~\330a \"O\353x\242Em\036\204^5&GC'\225\202ٞ\353\272\371Ք\241\272M\316\301\227ojI\362\017&ɇ\325ȃWU\"\354|\307\340\356\020\350\004\3205\231\300\234\217\260\016m\337q\277\340:\224s"...) at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c:283
+283	  const uint8_t *rho = pk;
+
+Breakpoint 1, crypto_sign_verify_ctx (sig=sig@entry=0xb2fc <sig> "\377N\230\354E\215\331\314\377\325*\213\235'K\340\r_\326\213\350\330?>\360[\017\356\025葞\237\006\357\345z\3661B\221\336L\224\025\035:Az\233$\264\025T9\273CB\233\252\200?\026\243\316SP\354\323\034\n\024\324.\376\376$\376\343\374tG\024\207\354p\034uY\201󾖹\203M\216xɾ\310ϖ\031\201\001\224\210\305ƹ\261\262(*\317\\\327\365\240\375\177{\345\356\220+\225u\200*\177\240\352nc\205\210\374\351\362OS\255\212\276\037X\036\004\266\260F\306\313\022U\327'N.]\325\336\021\024\345\350\351\254\016\024\tnO\307\034?7b/k\n\032\351\271\3248\030;\25688\232\324\322v\204", <incomplete sequence \317>..., siglen=2420, m=m@entry=0x8aa0 <msg> "Firmware v1.0 - actualizacion OTA", mlen=mlen@entry=33, ctx=0x0 <__isr_vector>, ctxlen=0, pk=0xaddc <pk> "T@\274\261\203!9\303^\201\341Q\227l\\\343ŵ\027x\245gZI/\214\030w\362\217Ŗ\017\2569\223\375\245\255xf0\v=P\300粃\323\bu\336ַ\305\330K\326F~\337~\260G\274.\231J\314[\313\304\363#\270<\353w\025[\257vl\214l\351\300B\\\004\005\346FX\237\326<\327\362j\345\3577PͶ\305@\213\2227Z[S@\354\327\271q`\200\250\215՛2\"~\330a \"O\353x\242Em\036\204^5&GC'\225\202ٞ\353\272\371Ք\241\272M\316\301\227ojI\362\017&ɇ\325ȃWU\"\354|\307\340\356\020\350\004\3205\231\300\234\217\260\016m\337q\277\340:\224s"...) at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c:283
+283	  const uint8_t *rho = pk;
+Breakpoint 2 at 0x1b0: file /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/fi_target.c, line 31.
+
+Breakpoint 2, report (caso=caso@entry=2, r=-1) at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/fi_target.c:31
+31	  verdict[caso] = r;
+VERDICT -1
+[Inferior 1 (process 1) killed]
+
+### T1_skip @ 0x4d6c: ACEPTADA
+Reset_Handler () at common/mps2/startup_MPS2.S:119
+119	    ldr   r1, =__bss_start__
+Breakpoint 1 at 0x4b78: file /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c, line 283.
+
+Breakpoint 1, crypto_sign_verify_ctx (sig=sig@entry=0xb2fc <sig> "\376N\230\354E\215\331\314\377\325*\213\235'K\340\r_\326\213\350\330?>\360[\017\356\025葞\237\006\357\345z\3661B\221\336L\224\025\035:Az\233$\264\025T9\273CB\233\252\200?\026\243\316SP\354\323\034\n\024\324.\376\376$\376\343\374tG\024\207\354p\034uY\201󾖹\203M\216xɾ\310ϖ\031\201\001\224\210\305ƹ\261\262(*\317\\\327\365\240\375\177{\345\356\220+\225u\200*\177\240\352nc\205\210\374\351\362OS\255\212\276\037X\036\004\266\260F\306\313\022U\327'N.]\325\336\021\024\345\350\351\254\016\024\tnO\307\034?7b/k\n\032\351\271\3248\030;\25688\232\324\322v\204", <incomplete sequence \317>..., siglen=2420, m=m@entry=0x8aa0 <msg> "Firmware v1.0 - actualizacion OTA", mlen=mlen@entry=33, ctx=ctx@entry=0x0 <__isr_vector>, ctxlen=ctxlen@entry=0, pk=pk@entry=0xaddc <pk> "T@\274\261\203!9\303^\201\341Q\227l\\\343ŵ\027x\245gZI/\214\030w\362\217Ŗ\017\2569\223\375\245\255xf0\v=P\300粃\323\bu\336ַ\305\330K\326F~\337~\260G\274.\231J\314[\313\304\363#\270<\353w\025[\257vl\214l\351\300B\\\004\005\346FX\237\326<\327\362j\345\3577PͶ\305@\213\2227Z[S@\354\327\271q`\200\250\215՛2\"~\330a \"O\353x\242Em\036\204^5&GC'\225\202ٞ\353\272\371Ք\241\272M\316\301\227ojI\362\017&ɇ\325ȃWU\"\354|\307\340\356\020\350\004\3205\231\300\234\217\260\016m\337q\277\340:\224s"...) at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c:283
+283	  const uint8_t *rho = pk;
+
+Breakpoint 1, crypto_sign_verify_ctx (sig=sig@entry=0xb2fc <sig> "\377N\230\354E\215\331\314\377\325*\213\235'K\340\r_\326\213\350\330?>\360[\017\356\025葞\237\006\357\345z\3661B\221\336L\224\025\035:Az\233$\264\025T9\273CB\233\252\200?\026\243\316SP\354\323\034\n\024\324.\376\376$\376\343\374tG\024\207\354p\034uY\201󾖹\203M\216xɾ\310ϖ\031\201\001\224\210\305ƹ\261\262(*\317\\\327\365\240\375\177{\345\356\220+\225u\200*\177\240\352nc\205\210\374\351\362OS\255\212\276\037X\036\004\266\260F\306\313\022U\327'N.]\325\336\021\024\345\350\351\254\016\024\tnO\307\034?7b/k\n\032\351\271\3248\030;\25688\232\324\322v\204", <incomplete sequence \317>..., siglen=2420, m=m@entry=0x8aa0 <msg> "Firmware v1.0 - actualizacion OTA", mlen=mlen@entry=33, ctx=0x0 <__isr_vector>, ctxlen=0, pk=0xaddc <pk> "T@\274\261\203!9\303^\201\341Q\227l\\\343ŵ\027x\245gZI/\214\030w\362\217Ŗ\017\2569\223\375\245\255xf0\v=P\300粃\323\bu\336ַ\305\330K\326F~\337~\260G\274.\231J\314[\313\304\363#\270<\353w\025[\257vl\214l\351\300B\\\004\005\346FX\237\326<\327\362j\345\3577PͶ\305@\213\2227Z[S@\354\327\271q`\200\250\215՛2\"~\330a \"O\353x\242Em\036\204^5&GC'\225\202ٞ\353\272\371Ք\241\272M\316\301\227ojI\362\017&ɇ\325ȃWU\"\354|\307\340\356\020\350\004\3205\231\300\234\217\260\016m\337q\277\340:\224s"...) at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c:283
+283	  const uint8_t *rho = pk;
+Breakpoint 2 at 0x4d6c: file /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c, line 294.
+
+Breakpoint 2, 0x00004d6c in crypto_sign_verify_ctx (sig=sig@entry=0xb2fc <sig> "\377N\230\354E\215\331\314\377\325*\213\235'K\340\r_\326\213\350\330?>\360[\017\356\025葞\237\006\357\345z\3661B\221\336L\224\025\035:Az\233$\264\025T9\273CB\233\252\200?\026\243\316SP\354\323\034\n\024\324.\376\376$\376\343\374tG\024\207\354p\034uY\201󾖹\203M\216xɾ\310ϖ\031\201\001\224\210\305ƹ\261\262(*\317\\\327\365\240\375\177{\345\356\220+\225u\200*\177\240\352nc\205\210\374\351\362OS\255\212\276\037X\036\004\266\260F\306\313\022U\327'N.]\325\336\021\024\345\350\351\254\016\024\tnO\307\034?7b/k\n\032\351\271\3248\030;\25688\232\324\322v\204", <incomplete sequence \317>..., siglen=<optimized out>, m=m@entry=0x8aa0 <msg> "Firmware v1.0 - actualizacion OTA", mlen=mlen@entry=33, ctx=0x0 <__isr_vector>, ctxlen=0, pk=0xaddc <pk> "T@\274\261\203!9\303^\201\341Q\227l\\\343ŵ\027x\245gZI/\214\030w\362\217Ŗ\017\2569\223\375\245\255xf0\v=P\300粃\323\bu\336ַ\305\330K\326F~\337~\260G\274.\231J\314[\313\304\363#\270<\353w\025[\257vl\214l\351\300B\\\004\005\346FX\237\326<\327\362j\345\3577PͶ\305@\213\2227Z[S@\354\327\271q`\200\250\215՛2\"~\330a \"O\353x\242Em\036\204^5&GC'\225\202ٞ\353\272\371Ք\241\272M\316\301\227ojI\362\017&ɇ\325ȃWU\"\354|\307\340\356\020\350\004\3205\231\300\234\217\260\016m\337q\277\340:\224s"...) at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c:294
+294	      return -1;
+Breakpoint 3 at 0x1b0: file /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/fi_target.c, line 31.
+
+Breakpoint 3, report (caso=caso@entry=2, r=0) at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/fi_target.c:31
+31	  verdict[caso] = r;
+VERDICT 0
+[Inferior 1 (process 1) killed]
+
+### T2_reg_r0 @ retorno: ACEPTADA
+Reset_Handler () at common/mps2/startup_MPS2.S:119
+119	    ldr   r1, =__bss_start__
+Breakpoint 1 at 0x4b78: file /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c, line 283.
+
+Breakpoint 1, crypto_sign_verify_ctx (sig=sig@entry=0xb2fc <sig> "\376N\230\354E\215\331\314\377\325*\213\235'K\340\r_\326\213\350\330?>\360[\017\356\025葞\237\006\357\345z\3661B\221\336L\224\025\035:Az\233$\264\025T9\273CB\233\252\200?\026\243\316SP\354\323\034\n\024\324.\376\376$\376\343\374tG\024\207\354p\034uY\201󾖹\203M\216xɾ\310ϖ\031\201\001\224\210\305ƹ\261\262(*\317\\\327\365\240\375\177{\345\356\220+\225u\200*\177\240\352nc\205\210\374\351\362OS\255\212\276\037X\036\004\266\260F\306\313\022U\327'N.]\325\336\021\024\345\350\351\254\016\024\tnO\307\034?7b/k\n\032\351\271\3248\030;\25688\232\324\322v\204", <incomplete sequence \317>..., siglen=2420, m=m@entry=0x8aa0 <msg> "Firmware v1.0 - actualizacion OTA", mlen=mlen@entry=33, ctx=ctx@entry=0x0 <__isr_vector>, ctxlen=ctxlen@entry=0, pk=pk@entry=0xaddc <pk> "T@\274\261\203!9\303^\201\341Q\227l\\\343ŵ\027x\245gZI/\214\030w\362\217Ŗ\017\2569\223\375\245\255xf0\v=P\300粃\323\bu\336ַ\305\330K\326F~\337~\260G\274.\231J\314[\313\304\363#\270<\353w\025[\257vl\214l\351\300B\\\004\005\346FX\237\326<\327\362j\345\3577PͶ\305@\213\2227Z[S@\354\327\271q`\200\250\215՛2\"~\330a \"O\353x\242Em\036\204^5&GC'\225\202ٞ\353\272\371Ք\241\272M\316\301\227ojI\362\017&ɇ\325ȃWU\"\354|\307\340\356\020\350\004\3205\231\300\234\217\260\016m\337q\277\340:\224s"...) at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c:283
+283	  const uint8_t *rho = pk;
+
+Breakpoint 1, crypto_sign_verify_ctx (sig=sig@entry=0xb2fc <sig> "\377N\230\354E\215\331\314\377\325*\213\235'K\340\r_\326\213\350\330?>\360[\017\356\025葞\237\006\357\345z\3661B\221\336L\224\025\035:Az\233$\264\025T9\273CB\233\252\200?\026\243\316SP\354\323\034\n\024\324.\376\376$\376\343\374tG\024\207\354p\034uY\201󾖹\203M\216xɾ\310ϖ\031\201\001\224\210\305ƹ\261\262(*\317\\\327\365\240\375\177{\345\356\220+\225u\200*\177\240\352nc\205\210\374\351\362OS\255\212\276\037X\036\004\266\260F\306\313\022U\327'N.]\325\336\021\024\345\350\351\254\016\024\tnO\307\034?7b/k\n\032\351\271\3248\030;\25688\232\324\322v\204", <incomplete sequence \317>..., siglen=2420, m=m@entry=0x8aa0 <msg> "Firmware v1.0 - actualizacion OTA", mlen=mlen@entry=33, ctx=0x0 <__isr_vector>, ctxlen=0, pk=0xaddc <pk> "T@\274\261\203!9\303^\201\341Q\227l\\\343ŵ\027x\245gZI/\214\030w\362\217Ŗ\017\2569\223\375\245\255xf0\v=P\300粃\323\bu\336ַ\305\330K\326F~\337~\260G\274.\231J\314[\313\304\363#\270<\353w\025[\257vl\214l\351\300B\\\004\005\346FX\237\326<\327\362j\345\3577PͶ\305@\213\2227Z[S@\354\327\271q`\200\250\215՛2\"~\330a \"O\353x\242Em\036\204^5&GC'\225\202ٞ\353\272\371Ք\241\272M\316\301\227ojI\362\017&ɇ\325ȃWU\"\354|\307\340\356\020\350\004\3205\231\300\234\217\260\016m\337q\277\340:\224s"...) at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c:283
+283	  const uint8_t *rho = pk;
+0x0000026c in main () at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/fi_target.c:51
+51	  r = crypto_sign_verify(sig, siglen, msg, MLEN, pk);
+Value returned is $1 = -1
+Breakpoint 2 at 0x1b0: file /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/fi_target.c, line 31.
+
+Breakpoint 2, report (caso=caso@entry=2, r=0) at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/fi_target.c:31
+31	  verdict[caso] = r;
+VERDICT 0
+[Inferior 1 (process 1) killed]
+
+### T3_flag_Z @ 0x4d6a: RECHAZADA
+Reset_Handler () at common/mps2/startup_MPS2.S:119
+119	    ldr   r1, =__bss_start__
+Breakpoint 1 at 0x4b78: file /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c, line 283.
+
+Breakpoint 1, crypto_sign_verify_ctx (sig=sig@entry=0xb2fc <sig> "\376N\230\354E\215\331\314\377\325*\213\235'K\340\r_\326\213\350\330?>\360[\017\356\025葞\237\006\357\345z\3661B\221\336L\224\025\035:Az\233$\264\025T9\273CB\233\252\200?\026\243\316SP\354\323\034\n\024\324.\376\376$\376\343\374tG\024\207\354p\034uY\201󾖹\203M\216xɾ\310ϖ\031\201\001\224\210\305ƹ\261\262(*\317\\\327\365\240\375\177{\345\356\220+\225u\200*\177\240\352nc\205\210\374\351\362OS\255\212\276\037X\036\004\266\260F\306\313\022U\327'N.]\325\336\021\024\345\350\351\254\016\024\tnO\307\034?7b/k\n\032\351\271\3248\030;\25688\232\324\322v\204", <incomplete sequence \317>..., siglen=2420, m=m@entry=0x8aa0 <msg> "Firmware v1.0 - actualizacion OTA", mlen=mlen@entry=33, ctx=ctx@entry=0x0 <__isr_vector>, ctxlen=ctxlen@entry=0, pk=pk@entry=0xaddc <pk> "T@\274\261\203!9\303^\201\341Q\227l\\\343ŵ\027x\245gZI/\214\030w\362\217Ŗ\017\2569\223\375\245\255xf0\v=P\300粃\323\bu\336ַ\305\330K\326F~\337~\260G\274.\231J\314[\313\304\363#\270<\353w\025[\257vl\214l\351\300B\\\004\005\346FX\237\326<\327\362j\345\3577PͶ\305@\213\2227Z[S@\354\327\271q`\200\250\215՛2\"~\330a \"O\353x\242Em\036\204^5&GC'\225\202ٞ\353\272\371Ք\241\272M\316\301\227ojI\362\017&ɇ\325ȃWU\"\354|\307\340\356\020\350\004\3205\231\300\234\217\260\016m\337q\277\340:\224s"...) at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c:283
+283	  const uint8_t *rho = pk;
+
+Breakpoint 1, crypto_sign_verify_ctx (sig=sig@entry=0xb2fc <sig> "\377N\230\354E\215\331\314\377\325*\213\235'K\340\r_\326\213\350\330?>\360[\017\356\025葞\237\006\357\345z\3661B\221\336L\224\025\035:Az\233$\264\025T9\273CB\233\252\200?\026\243\316SP\354\323\034\n\024\324.\376\376$\376\343\374tG\024\207\354p\034uY\201󾖹\203M\216xɾ\310ϖ\031\201\001\224\210\305ƹ\261\262(*\317\\\327\365\240\375\177{\345\356\220+\225u\200*\177\240\352nc\205\210\374\351\362OS\255\212\276\037X\036\004\266\260F\306\313\022U\327'N.]\325\336\021\024\345\350\351\254\016\024\tnO\307\034?7b/k\n\032\351\271\3248\030;\25688\232\324\322v\204", <incomplete sequence \317>..., siglen=2420, m=m@entry=0x8aa0 <msg> "Firmware v1.0 - actualizacion OTA", mlen=mlen@entry=33, ctx=0x0 <__isr_vector>, ctxlen=0, pk=0xaddc <pk> "T@\274\261\203!9\303^\201\341Q\227l\\\343ŵ\027x\245gZI/\214\030w\362\217Ŗ\017\2569\223\375\245\255xf0\v=P\300粃\323\bu\336ַ\305\330K\326F~\337~\260G\274.\231J\314[\313\304\363#\270<\353w\025[\257vl\214l\351\300B\\\004\005\346FX\237\326<\327\362j\345\3577PͶ\305@\213\2227Z[S@\354\327\271q`\200\250\215՛2\"~\330a \"O\353x\242Em\036\204^5&GC'\225\202ٞ\353\272\371Ք\241\272M\316\301\227ojI\362\017&ɇ\325ȃWU\"\354|\307\340\356\020\350\004\3205\231\300\234\217\260\016m\337q\277\340:\224s"...) at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c:283
+283	  const uint8_t *rho = pk;
+Breakpoint 2 at 0x4d6a: file /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c, line 366.
+
+Breakpoint 2, crypto_sign_verify_ctx (sig=sig@entry=0xb2fc <sig> "\377N\230\354E\215\331\314\377\325*\213\235'K\340\r_\326\213\350\330?>\360[\017\356\025葞\237\006\357\345z\3661B\221\336L\224\025\035:Az\233$\264\025T9\273CB\233\252\200?\026\243\316SP\354\323\034\n\024\324.\376\376$\376\343\374tG\024\207\354p\034uY\201󾖹\203M\216xɾ\310ϖ\031\201\001\224\210\305ƹ\261\262(*\317\\\327\365\240\375\177{\345\356\220+\225u\200*\177\240\352nc\205\210\374\351\362OS\255\212\276\037X\036\004\266\260F\306\313\022U\327'N.]\325\336\021\024\345\350\351\254\016\024\tnO\307\034?7b/k\n\032\351\271\3248\030;\25688\232\324\322v\204", <incomplete sequence \317>..., siglen=<optimized out>, m=m@entry=0x8aa0 <msg> "Firmware v1.0 - actualizacion OTA", mlen=mlen@entry=33, ctx=0x0 <__isr_vector>, ctxlen=0, pk=0xaddc <pk> "T@\274\261\203!9\303^\201\341Q\227l\\\343ŵ\027x\245gZI/\214\030w\362\217Ŗ\017\2569\223\375\245\255xf0\v=P\300粃\323\bu\336ַ\305\330K\326F~\337~\260G\274.\231J\314[\313\304\363#\270<\353w\025[\257vl\214l\351\300B\\\004\005\346FX\237\326<\327\362j\345\3577PͶ\305@\213\2227Z[S@\354\327\271q`\200\250\215՛2\"~\330a \"O\353x\242Em\036\204^5&GC'\225\202ٞ\353\272\371Ք\241\272M\316\301\227ojI\362\017&ɇ\325ȃWU\"\354|\307\340\356\020\350\004\3205\231\300\234\217\260\016m\337q\277\340:\224s"...) at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/../../third_party/pqm4/crypto_sign/ml-dsa-44/m4f/sign.c:366
+366	  for (i = 0; i < CTILDEBYTES; ++i) {
+Breakpoint 3 at 0x1b0: file /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/fi_target.c, line 31.
+
+Breakpoint 3, report (caso=caso@entry=2, r=-1) at /home/mike/Repos/PQC-fault-injection-investigation/experiments/faseB-mldsa44/fi_target.c:31
+31	  verdict[caso] = r;
+VERDICT -1
+[Inferior 1 (process 1) killed]
+
+### SWEEP 0x4b78: CRASH
+### SWEEP 0x4b7c: CRASH
+### SWEEP 0x4b80: CRASH
+### SWEEP 0x4b82: RECHAZADA
+### SWEEP 0x4b86: RECHAZADA
+### SWEEP 0x4b88: CRASH
+### SWEEP 0x4b8c: RECHAZADA
+### SWEEP 0x4b8e: RECHAZADA
+### SWEEP 0x4b90: RECHAZADA
+### SWEEP 0x4b92: RECHAZADA
+### SWEEP 0x4b96: RECHAZADA
+### SWEEP 0x4b9a: RECHAZADA
+### SWEEP 0x4b9e: RECHAZADA
+### SWEEP 0x4ba0: RECHAZADA
+### SWEEP 0x4ba4: RECHAZADA
+### SWEEP 0x4ba6: RECHAZADA
+### SWEEP 0x4ba8: RECHAZADA
+### SWEEP 0x4bac: RECHAZADA
+### SWEEP 0x4bae: RECHAZADA
+### SWEEP 0x4bb0: RECHAZADA
+### SWEEP 0x4bb4: RECHAZADA
+### SWEEP 0x4bb6: RECHAZADA
+### SWEEP 0x4bba: RECHAZADA
+### SWEEP 0x4bbc: RECHAZADA
+### SWEEP 0x4bc0: RECHAZADA
+### SWEEP 0x4bc4: RECHAZADA
+### SWEEP 0x4bc6: RECHAZADA
+### SWEEP 0x4bc8: RECHAZADA
+### SWEEP 0x4bcc: RECHAZADA
+### SWEEP 0x4bd0: CRASH
+### SWEEP 0x4bd2: CRASH
+### SWEEP 0x4bd4: RECHAZADA
+### SWEEP 0x4bd6: RECHAZADA
+### SWEEP 0x4bda: RECHAZADA
+### SWEEP 0x4bdc: RECHAZADA
+### SWEEP 0x4be0: CRASH
+### SWEEP 0x4be2: RECHAZADA
+### SWEEP 0x4be4: RECHAZADA
+### SWEEP 0x4be6: RECHAZADA
+### SWEEP 0x4bea: RECHAZADA
+### SWEEP 0x4bec: RECHAZADA
+### SWEEP 0x4bee: CRASH
+### SWEEP 0x4bf0: RECHAZADA
+### SWEEP 0x4bf4: RECHAZADA
+### SWEEP 0x4bf8: RECHAZADA
+### SWEEP 0x4bfc: RECHAZADA
+### SWEEP 0x4c00: RECHAZADA
+### SWEEP 0x4c02: RECHAZADA
+### SWEEP 0x4c04: CRASH
+### SWEEP 0x4c06: RECHAZADA
+### SWEEP 0x4c08: RECHAZADA
+### SWEEP 0x4c0c: RECHAZADA
+### SWEEP 0x4c0e: RECHAZADA
+### SWEEP 0x4c10: RECHAZADA
+### SWEEP 0x4c12: RECHAZADA
+### SWEEP 0x4c16: RECHAZADA
+### SWEEP 0x4c18: RECHAZADA
+### SWEEP 0x4c1c: RECHAZADA
+### SWEEP 0x4c1e: CRASH
+### SWEEP 0x4c20: RECHAZADA
+### SWEEP 0x4c22: RECHAZADA
+### SWEEP 0x4c26: RECHAZADA
+### SWEEP 0x4c28: RECHAZADA
+### SWEEP 0x4c2c: RECHAZADA
+### SWEEP 0x4c2e: CRASH
+### SWEEP 0x4c30: RECHAZADA
+### SWEEP 0x4c32: RECHAZADA
+### SWEEP 0x4c36: ACEPTADA
+### SWEEP 0x4c38: RECHAZADA
+### SWEEP 0x4c3a: RECHAZADA
+### SWEEP 0x4c3e: TIMEOUT
+### SWEEP 0x4c40: RECHAZADA
+### SWEEP 0x4c42: RECHAZADA
+### SWEEP 0x4c46: RECHAZADA
+### SWEEP 0x4c48: CRASH
+### SWEEP 0x4c4a: RECHAZADA
+### SWEEP 0x4c4e: CRASH
+### SWEEP 0x4c50: RECHAZADA
+### SWEEP 0x4c54: RECHAZADA
+### SWEEP 0x4c58: RECHAZADA
+### SWEEP 0x4c5c: RECHAZADA
+### SWEEP 0x4c60: RECHAZADA
+### SWEEP 0x4c62: RECHAZADA
+### SWEEP 0x4c66: RECHAZADA
+### SWEEP 0x4c68: CRASH
+### SWEEP 0x4c6c: RECHAZADA
+### SWEEP 0x4c70: RECHAZADA
+### SWEEP 0x4c74: RECHAZADA
+### SWEEP 0x4c78: CRASH
+### SWEEP 0x4c7c: RECHAZADA
+### SWEEP 0x4c80: RECHAZADA
+### SWEEP 0x4c84: RECHAZADA
+### SWEEP 0x4c88: RECHAZADA
+### SWEEP 0x4c8a: RECHAZADA
+### SWEEP 0x4c8c: RECHAZADA
+### SWEEP 0x4c8e: RECHAZADA
+### SWEEP 0x4c90: RECHAZADA
+### SWEEP 0x4c94: RECHAZADA
+### SWEEP 0x4c96: RECHAZADA
+### SWEEP 0x4c9a: RECHAZADA
+### SWEEP 0x4c9c: RECHAZADA
+### SWEEP 0x4c9e: RECHAZADA
+### SWEEP 0x4ca2: CRASH
+### SWEEP 0x4ca6: RECHAZADA
+### SWEEP 0x4caa: RECHAZADA
+### SWEEP 0x4cac: RECHAZADA
+### SWEEP 0x4cb0: RECHAZADA
+### SWEEP 0x4cb2: RECHAZADA
+### SWEEP 0x4cb4: CRASH
+### SWEEP 0x4cb6: RECHAZADA
+### SWEEP 0x4cba: RECHAZADA
+### SWEEP 0x4cbe: RECHAZADA
+### SWEEP 0x4cc2: RECHAZADA
+### SWEEP 0x4cc6: RECHAZADA
+### SWEEP 0x4cca: RECHAZADA
+### SWEEP 0x4cce: CRASH
+### SWEEP 0x4cd2: RECHAZADA
+### SWEEP 0x4cd4: RECHAZADA
+### SWEEP 0x4cd6: RECHAZADA
+### SWEEP 0x4cda: RECHAZADA
+### SWEEP 0x4cde: RECHAZADA
+### SWEEP 0x4ce0: RECHAZADA
+### SWEEP 0x4ce4: RECHAZADA
+### SWEEP 0x4ce8: RECHAZADA
+### SWEEP 0x4cec: RECHAZADA
+### SWEEP 0x4cf0: RECHAZADA
+### SWEEP 0x4cf4: RECHAZADA
+### SWEEP 0x4cf8: RECHAZADA
+### SWEEP 0x4cfc: RECHAZADA
+### SWEEP 0x4d00: RECHAZADA
+### SWEEP 0x4d02: RECHAZADA
+### SWEEP 0x4d04: RECHAZADA
+### SWEEP 0x4d08: RECHAZADA
+### SWEEP 0x4d0c: RECHAZADA
+### SWEEP 0x4d0e: RECHAZADA
+### SWEEP 0x4d10: RECHAZADA
+### SWEEP 0x4d14: RECHAZADA
+### SWEEP 0x4d18: CRASH
+### SWEEP 0x4d1a: RECHAZADA
+### SWEEP 0x4d1e: RECHAZADA
+### SWEEP 0x4d22: RECHAZADA
+### SWEEP 0x4d24: RECHAZADA
+### SWEEP 0x4d28: RECHAZADA
+### SWEEP 0x4d2a: RECHAZADA
+### SWEEP 0x4d2c: RECHAZADA
+### SWEEP 0x4d2e: RECHAZADA
+### SWEEP 0x4d30: RECHAZADA
+### SWEEP 0x4d34: RECHAZADA
+### SWEEP 0x4d38: RECHAZADA
+### SWEEP 0x4d3a: RECHAZADA
+### SWEEP 0x4d3e: RECHAZADA
+### SWEEP 0x4d40: RECHAZADA
+### SWEEP 0x4d42: RECHAZADA
+### SWEEP 0x4d46: RECHAZADA
+### SWEEP 0x4d48: CRASH
+### SWEEP 0x4d4a: RECHAZADA
+### SWEEP 0x4d4c: RECHAZADA
+### SWEEP 0x4d50: RECHAZADA
+### SWEEP 0x4d52: RECHAZADA
+### SWEEP 0x4d54: RECHAZADA
+### SWEEP 0x4d56: RECHAZADA
+### SWEEP 0x4d58: CRASH
+### SWEEP 0x4d5a: CRASH
+### SWEEP 0x4d5c: RECHAZADA
+### SWEEP 0x4d5e: RECHAZADA
+### SWEEP 0x4d60: RECHAZADA
+### SWEEP 0x4d62: RECHAZADA
+### SWEEP 0x4d66: RECHAZADA
+### SWEEP 0x4d6a: RECHAZADA
+### SWEEP 0x4d6c: ACEPTADA
+### SWEEP 0x4d70: RECHAZADA
+### SWEEP 0x4d72: CRASH
+### SWEEP 0x4d76: CRASH
+### SWEEP 0x4d78: CRASH

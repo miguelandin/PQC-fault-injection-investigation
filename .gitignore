@@ -47,13 +47,11 @@ build-*/
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
-Makefile
 install_manifest.txt
 compile_commands.json
 
 # Temporary files
 *.tmp
-*.log
 *.bak
 *.swp
 
@@ -66,3 +64,6 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+*.elf
+*.bin
+__pycache__/
