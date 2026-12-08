@@ -7,7 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/).
 ## [2026-12-08]
 ### Añadido
 - Borrador del **estado del arte y tabla comparativa** de la memoria final
-  (Bloque C1–C2) en `docs/borradores/estado-del-arte.md`: ataques de fallo
+  (Bloque C1–C2) en `docs/drafts/estado-del-arte.md`: ataques de fallo
   sobre firmas en retículos, contexto de migración a ML-DSA (FIPS 204),
   emulación de fallos (ARCHIE) y aportación de este trabajo frente al previo.
 - 10 referencias verificadas en formato IEEE (CARDIS 2023, Black Hat USA 2025,
