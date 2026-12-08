@@ -4,6 +4,18 @@ Registro de avances de la investigación *Inyección de fallos sobre la
 verificación de firmas PQC en emulación y diseño de contramedidas de software*.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/).
 
+## [2026-12-08]
+### Añadido
+- Borrador del **estado del arte y tabla comparativa** de la memoria final
+  (Bloque C1–C2) en `docs/borradores/estado-del-arte.md`: ataques de fallo
+  sobre firmas en retículos, contexto de migración a ML-DSA (FIPS 204),
+  emulación de fallos (ARCHIE) y aportación de este trabajo frente al previo.
+- 10 referencias verificadas en formato IEEE (CARDIS 2023, Black Hat USA 2025,
+  COSADE 2019, AsiaCCS 2019, TCHES 2018, FDTC 2016 y 2021, FIPS 204, pqm4).
+### Corregido
+- Entrada del 2026-12-07: "sin veredicto" pasa a "CRASH", como figura en
+  `results/results.csv`, y se documentan los resultados con gcc 16.2.
+
 ## [2026-12-07]
 ### Añadido
 - **Fase B — inyección de fallos sobre ML-DSA-44 real** (`pqm4`, implementación
