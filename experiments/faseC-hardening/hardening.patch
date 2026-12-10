@@ -1,0 +1,50 @@
+--- crypto_sign/ml-dsa-44/m4f/sign.c (pqm4 0dd10ee)
++++ sign_hardened.c (Fase C, H1 v3)
+@@ -363,12 +363,42 @@
+   /* Call random oracle and verify challenge */
+   shake256_inc_finalize(&state);
+   shake256_inc_squeeze(c2, CTILDEBYTES, &state);
+-  for (i = 0; i < CTILDEBYTES; ++i) {
+-    if (c[i] != c2[i])
+-      return -1;
++  /* CONTRAMEDIDA H1 (Fase C, v3): comparación endurecida de c~ == c2.
++   * - sin salida temprana: se acumula la diferencia de todos los bytes;
++   * - redundancia: segunda pasada en orden inverso con otro acumulador;
++   * - integridad del flujo: ambos bucles deben completar CTILDEBYTES vueltas;
++   * - sin valor de retorno por defecto: el veredicto se DERIVA de los datos
++   *   (acc == 0 solo si todo cuadra). La v1 inicializaba ret = -1 en la pila y
++   *   saltar esa escritura dejaba el 0 residual de la verificación anterior.
++   * - decisión duplicada: el veredicto se recalcula con otro orden de términos
++   *   (en la v2, saltar el último orr dejaba en el registro un parcial nulo).
++   * - higiene de memoria: se borran c~ y c2 de la pila. */
++  {
++    volatile uint32_t diff1 = 0, diff2 = 0;
++    volatile unsigned int n1 = 0, n2 = 0;
++    uint32_t acc;
++    for (i = 0; i < CTILDEBYTES; ++i) {
++      diff1 |= (uint32_t)(c[i] ^ c2[i]);
++      n1++;
++    }
++    for (i = CTILDEBYTES; i-- > 0;) {
++      diff2 |= (uint32_t)(c2[i] ^ c[i]);
++      n2++;
++    }
++    int r;
++    acc = diff1 | diff2 | (n1 ^ CTILDEBYTES) | (n2 ^ CTILDEBYTES);
++    r = -(int)(acc != 0);      /* 0 si acepta, -1 si rechaza */
++    {
++      volatile uint8_t *pc = c, *pc2 = c2;
++      for (i = 0; i < CTILDEBYTES; ++i) { pc[i] = 0; pc2[i] = 0; }
++    }
++    /* Segunda decisión, independiente y con los términos en otro orden: saltar una
++     * instrucción del primer cálculo (v2) ya no basta para aceptar. */
++    if (((n2 ^ CTILDEBYTES) | (n1 ^ CTILDEBYTES) | diff2 | diff1) != 0) {
++      r = -1;
++    }
++    return r;
+   }
+-
+-  return 0;
+ }
+ 
+ /*************************************************

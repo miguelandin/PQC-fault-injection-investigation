@@ -4,6 +4,24 @@ Registro de avances de la investigación *Inyección de fallos sobre la
 verificación de firmas PQC en emulación y diseño de contramedidas de software*.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/).
 
+## [2026-12-10]
+### Añadido
+- **Fase C — contramedidas de software** en `experiments/faseC-hardening/`:
+  comparación endurecida de c̃ == c2 (`sign_hardened.c`, `hardening.patch`, sin
+  tocar el submódulo `pqm4`), doble verificación en el llamador, `build.sh`,
+  `inject.py` ampliado (`--call`, `--branch`, `--jobs`) y evidencias en `results/`.
+- Barrido de **inversión de salto** (modelo *test inversion*) además del barrido
+  de salto de instrucción.
+- Resultados (firma alterada, 1 fallo): pqm4 sin modificar (H0) 2 puntos
+  explotables en el barrido + T1 + T2; comparación endurecida (H1) **0 puntos
+  dentro de la función**, pero T2 (r0=0 al retornar) sigue aceptando; con doble
+  verificación (H2) **0 aceptadas** en todas las técnicas, se inyecte el fallo en
+  la primera o en la segunda verificación.
+- Coste medido con QEMU `-icount`: H1 +0,05 % y +192 B de código; H2 ×2,00.
+- Versiones intermedias H1v1 y H1v2 conservadas como evidencia: cada una
+  introducía un punto explotable nuevo (valor por defecto residual en la pila y
+  reutilización de registro).
+
 ## [2026-12-08]
 ### Añadido
 - Borrador del **estado del arte y tabla comparativa** de la memoria final

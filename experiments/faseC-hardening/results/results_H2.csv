@@ -1,0 +1,263 @@
+tecnica,direccion,descripcion,veredicto
+baseline,-,sin inyección,RECHAZADA
+T1_skip,0x4f50,"salta 'movne.w	r0, #4294967295	@ 0xffffffff'",RECHAZADA
+T1_skip,0x4f92,"salta 'mov.w	r0, #4294967295	@ 0xffffffff'",RECHAZADA
+T2_reg_r0,retorno,fuerza r0=0 al retornar,RECHAZADA
+SWEEP_skip,0x4ce0,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4ce4,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4ce8,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4cec,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4cee,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4cf0,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4cf4,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4cf6,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4cfa,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4cfe,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d00,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d04,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d08,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d0a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d0e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d10,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d12,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d16,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d18,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d1c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d1e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d22,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d24,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d28,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d2c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d2e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d30,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d34,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d38,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4d3a,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4d3c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d3e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d42,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d44,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d48,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4d4a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d4c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d4e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d52,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d54,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d56,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d58,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4d5a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d5c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d5e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d62,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d66,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d68,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d6a,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4d6c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d70,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d72,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d74,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d76,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d7a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d7c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d80,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d82,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4d84,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d86,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d8a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d8c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d90,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d92,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4d94,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d96,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d9a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d9c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4d9e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4da2,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4da4,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4da6,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4daa,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4dac,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4dae,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4db2,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4db4,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4db8,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4dbc,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4dc0,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4dc4,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4dc6,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4dc8,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4dcc,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4dce,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4dd2,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4dd6,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4dda,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4dde,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4de2,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4de6,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4dea,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4dec,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4df0,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4df2,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4df4,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4df8,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4dfa,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4dfe,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e00,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e02,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e06,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4e0a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e0e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e10,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e14,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e16,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e18,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4e1a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e1e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e22,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e26,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e2a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e2e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e32,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4e36,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e38,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e3a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e3e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e42,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e44,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e48,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e4c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e50,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e54,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e58,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e5c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e60,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e64,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e66,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e68,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e6c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e70,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e72,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e74,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e78,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4e7c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e80,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4e82,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e86,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e8a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e8c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e90,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e92,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e94,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e96,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e98,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4e9c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ea0,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ea2,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ea6,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ea8,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4eaa,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4eae,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4eb0,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4eb2,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4eb4,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4eb8,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4eba,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ebe,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ec2,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ec6,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4eca,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ecc,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4ed0,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ed4,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ed8,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4edc,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4ede,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4ee2,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ee6,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4eea,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4eec,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ef0,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ef2,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ef4,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ef6,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4ef8,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4efc,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4efe,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f00,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4f04,salto 1ª ejecución,TIMEOUT
+SWEEP_skip,0x4f06,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f08,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f0c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f10,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f14,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f18,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f1c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f20,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f22,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f26,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f28,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f2a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f2e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f30,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f32,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f34,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f38,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f3a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f3c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f3e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f40,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f44,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f48,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f4a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f4c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f4e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f50,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f54,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f56,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f58,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f5c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f5e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f62,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f64,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4f68,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f6c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f6e,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f72,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f74,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f76,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f78,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f7a,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f7c,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f80,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f82,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f86,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f88,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f8a,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4f8e,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4f92,salto 1ª ejecución,RECHAZADA
+SWEEP_skip,0x4f96,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4f9a,salto 1ª ejecución,CRASH
+SWEEP_branch,0x4d00,fuerza salto tomado (-> 0x4f92),RECHAZADA
+SWEEP_branch,0x4d00,fuerza salto no tomado (-> 0x4d04),RECHAZADA
+SWEEP_branch,0x4d0a,fuerza salto tomado (-> 0x4f92),RECHAZADA
+SWEEP_branch,0x4d0a,fuerza salto no tomado (-> 0x4d0e),RECHAZADA
+SWEEP_branch,0x4d1e,fuerza salto tomado (-> 0x4f92),RECHAZADA
+SWEEP_branch,0x4d1e,fuerza salto no tomado (-> 0x4d22),RECHAZADA
+SWEEP_branch,0x4d30,fuerza salto tomado (-> 0x4f92),RECHAZADA
+SWEEP_branch,0x4d30,fuerza salto no tomado (-> 0x4d34),RECHAZADA
+SWEEP_branch,0x4da6,fuerza salto tomado (-> 0x4f92),RECHAZADA
+SWEEP_branch,0x4da6,fuerza salto no tomado (-> 0x4daa),RECHAZADA
+SWEEP_branch,0x4e14,fuerza salto tomado (-> 0x4df0),RECHAZADA
+SWEEP_branch,0x4e14,fuerza salto no tomado (-> 0x4e16),RECHAZADA
+SWEEP_branch,0x4e74,fuerza salto tomado (-> 0x4f92),RECHAZADA
+SWEEP_branch,0x4e74,fuerza salto no tomado (-> 0x4e78),RECHAZADA
+SWEEP_branch,0x4ea6,fuerza salto tomado (-> 0x4dc6),RECHAZADA
+SWEEP_branch,0x4ea6,fuerza salto no tomado (-> 0x4ea8),RECHAZADA
+SWEEP_branch,0x4efe,fuerza salto tomado (-> 0x4ee2),RECHAZADA
+SWEEP_branch,0x4efe,fuerza salto no tomado (-> 0x4f00),RECHAZADA
+SWEEP_branch,0x4f30,fuerza salto tomado (-> 0x4f10),RECHAZADA
+SWEEP_branch,0x4f30,fuerza salto no tomado (-> 0x4f32),RECHAZADA
+SWEEP_branch,0x4f62,fuerza salto tomado (-> 0x4f58),RECHAZADA
+SWEEP_branch,0x4f62,fuerza salto no tomado (-> 0x4f64),RECHAZADA
+SWEEP_branch,0x4f88,fuerza salto tomado (-> 0x4f92),RECHAZADA
+SWEEP_branch,0x4f88,fuerza salto no tomado (-> 0x4f8a),RECHAZADA
