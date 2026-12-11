@@ -21,6 +21,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/).
 - Versiones intermedias H1v1 y H1v2 conservadas como evidencia: cada una
   introducía un punto explotable nuevo (valor por defecto residual en la pila y
   reutilización de registro).
+- Reproducción con **gcc 16.2** (Arch Linux) en `results/gcc16/`: mismas
+  conclusiones — H0 2 puntos explotables (`0x4c36`, `0x4d6c`) + T1 + T2; H1 0 en
+  el barrido (221 instrucciones) salvo T2; H2 0 aceptadas.
 
 ## [2026-12-08]
 ### Añadido

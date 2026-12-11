@@ -40,7 +40,7 @@ qemu-system-arm -M mps2-an386 -nographic -semihosting -icount shift=0 -kernel be
 con doble verificación el CASO 2 empieza en la 3ª), `--branch` (inversión de cada salto
 condicional, modelo *test inversion* de CARDIS 2023) y `--jobs`.
 
-## Resultados (firma alterada, 1 fallo)
+## Resultados (firma alterada, 1 fallo) — gcc 13.2.1, `results/`
 | Variante | T1 salto de carga de -1 | T2 r0=0 al retornar | Barrido salto (ACEPT./total) | Barrido inversión de salto (ACEPT./total) |
 |---|---|---|---|---|
 | H0 | **ACEPTADA** (0x4dd0) | **ACEPTADA** | **2**/172 (0x4c9e, 0x4dd0) | 0/20 |
@@ -53,6 +53,18 @@ condicional, modelo *test inversion* de CARDIS 2023) y `--jobs`.
 T3 (forzar Z en el bucle `c==c2`) solo existe en H0: RECHAZADA, como en la Fase B.
 En H0 el barrido cuenta 172 instrucciones y no 173 como en la Fase B porque ahora se excluye
 la constante `.word` del final de la función, que no es una instrucción.
+
+### Reproducción con gcc 16.2 (Arch Linux, equipo del alumno) — `results/gcc16/`
+| Variante | T1 | T2 | Barrido salto (ACEPT./total) | Barrido inversión de salto (ACEPT./total) |
+|---|---|---|---|---|
+| H0 | **ACEPTADA** (0x4d6c) | **ACEPTADA** | **2**/173 (0x4c36, 0x4d6c) | 0/20 |
+| H1 (v3) | RECHAZADA / CRASH | **ACEPTADA** | **0**/221 | 0/24 |
+| H2 | RECHAZADA / CRASH | RECHAZADA | **0**/221 | 0/24 |
+| H2 (fallo en la 2ª verificación) | RECHAZADA / CRASH | RECHAZADA | **0**/221 | 0/24 |
+
+Mismas conclusiones con los dos compiladores: H0 reproduce los dos puntos de la Fase B, H1 deja
+solo T2 y H2 no acepta ninguna firma alterada. Las versiones intermedias H1v1 y H1v2 solo se han
+medido con gcc 13.2.1.
 
 Lectura:
 - **H1v1** introdujo un punto nuevo: `ret = -1` se guardaba en la pila y, si se salta esa
@@ -78,5 +90,6 @@ determinista y proporcional al número de instrucciones; **no son ciclos reales*
 ## Limitaciones
 - Modelo de un solo fallo; dos fallos coordinados (p. ej. T2 en ambas llamadas) no se cubren.
 - Solo se barre `crypto_sign_verify_ctx`; la decisión final de `verify_policy` no se ha barrido.
-- Resultados para gcc 13.2.1 -O3: el endurecimiento depende del binario generado (H1v1/H1v2 lo
-  demuestran), así que con otro compilador hay que repetir la campaña.
+- Resultados para gcc 13.2.1 y 16.2 con -O3. El endurecimiento depende del binario generado
+  (H1v1/H1v2 lo demuestran), así que con otro compilador u otras opciones hay que repetir la campaña.
+- El coste solo se ha medido con gcc 13.2.1.
