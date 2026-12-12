@@ -1,0 +1,7 @@
+== Campana de inyeccion Fase 0 ==
+Objetivo: verify() con firma INVALIDA. Esperado sin fallo: RECHAZADA.
+(El veredicto se lee de r0 via GDB, no de la salida de QEMU.)
+
+[baseline          ] RECHAZADA | Sin fallo (referencia)
+[instruction_skip  ] ACEPTADA  | Salto de instruccion: se omite el 'str' del veredicto de rechazo (0x58)
+[verdict_corruption] ACEPTADA  | Corrupcion de registro: se fuerza verify() a devolver 0 (ACEPTADA)

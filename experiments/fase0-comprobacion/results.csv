@@ -1,0 +1,4 @@
+escenario,veredicto,fallo_explotado
+baseline,RECHAZADA,-
+instruction_skip,ACEPTADA,SI
+verdict_corruption,ACEPTADA,SI
