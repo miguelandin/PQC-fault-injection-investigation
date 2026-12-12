@@ -7,10 +7,12 @@ Investigación de la asignatura *Técnicas y Metodologías de Investigación en 
 ## Estructura
 
 ```
-docs/                       memorias (intermedia y final), propuesta, análisis de fuentes, plan, CHANGELOG
+docs/                       memoria intermedia, propuesta, análisis de fuentes, plan, CHANGELOG
+  paper/                    memoria final en LaTeX (memoria.tex, figuras y PDF compilado)
 experiments/
-  faseB-mldsa44/            inyección de fallos sobre ML-DSA-44 real (pqm4)
-  faseC-hardening/          contramedidas de software, campaña completa y pruebas de robustez
+  fase0-comprobacion/       fase 0: harness sobre un programa de control mínimo (sin pqm4)
+  faseB-mldsa44/            fases 1 y 2: inyección de fallos sobre ML-DSA-44 real (pqm4)
+  faseC-hardening/          fase 3: contramedidas de software, campaña completa y pruebas de robustez
 third_party/pqm4/           submódulo pqm4 (commit 0dd10ee)
 ```
 
@@ -51,6 +53,7 @@ El `make` genera `obj/libpqm4hal.a` y `obj/ldscript.ld`, que necesitan los exper
 
 | Experimento | Qué hace | Instrucciones |
 |---|---|---|
+| `experiments/fase0-comprobacion` | Modelo de fallo sobre un programa de control mínimo (no necesita pqm4) | [README](experiments/fase0-comprobacion/README.md) |
 | `experiments/faseB-mldsa44` | Fallos sobre `crypto_sign_verify` de ML-DSA-44 (pqm4 `m4f`) | [README](experiments/faseB-mldsa44/README.md) |
 | `experiments/faseC-hardening` | Contramedidas (comparación endurecida y doble verificación), campaña completa, coste y robustez | [README](experiments/faseC-hardening/README.md) |
 

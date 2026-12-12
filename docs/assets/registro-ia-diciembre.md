@@ -63,3 +63,20 @@ Continuación de prompts.md (7-11 de noviembre). Todas las horas en hora de Madr
          Redaccion de la memoria final a partir de los borradores validados y de los CSV.
          Tareas con IA: codigo, ejecucion, analisis y redaccion.
          Verificacion: cifras recalculadas con scripts a partir de los CSV.
+
+== 2026-12-12 ==
+- 21:52  Revision de la memoria final por el alumno (lectura completa, 1 h 15 min) con
+         preguntas y propuestas de cambio. Claude responde a las dudas y evalua cada propuesta:
+         aplica las que mejoran el texto y explica por que no aplica las demas.
+         Decisiones del alumno: estilo impersonal, enlaces a la rama main, portada de U-tad y
+         no repetir en su equipo las pruebas que solo se ejecutaron en la nube.
+- 22:30  Memoria final en LaTeX (docs/paper/): reescritura con las propuestas aceptadas,
+         glosario, enlaces al repositorio y codigo en lugar de numeros de linea. Correcciones
+         detectadas en la relectura: el punto 0x4c9e se debe a un desafio valido residual, no a
+         un 0; la variacion entre ejecuciones con gcc 16.2 son dos instrucciones (una de sin
+         veredicto a RECHAZADA y otra de CRASH a TIMEOUT). Problemas renumerados: el error del
+         barrido pasa de P9 a P8.
+         Tareas con IA: redaccion, maquetacion LaTeX y compilacion.
+         Verificacion: cifras recalculadas con scripts a partir de los CSV de las Fases B y C
+         (gcc 13.2.1, gcc16 y robustez); enlaces del PDF comprobados contra el arbol del
+         repositorio; PDF recompilado desde cero con pdflatex.

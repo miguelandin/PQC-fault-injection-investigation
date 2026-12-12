@@ -1,0 +1,1052 @@
+% Memoria final — Inyección de fallos sobre la verificación de firmas post-cuánticas
+% Compilar con:  latexmk -pdf memoria.tex     (o pdflatex memoria.tex dos veces)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.4cm,bottom=2.4cm,left=2.3cm,right=2.3cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{listings}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{subcaption}
+\usepackage{makecell}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage{float}
+\usepackage{xltabular}
+\usepackage{tocloft}
+\setlength{\cftbeforesecskip}{3pt}
+\usepackage{cite}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\setcounter{tocdepth}{1}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% --- Notación ---
+\newcommand{\ct}{\ensuremath{\tilde{c}}}
+\newcommand{\ctp}{\ensuremath{\tilde{c}'}}
+
+% --- Enlaces a los ficheros del repositorio (rama main) y de pqm4 (commit fijado) ---
+\newcommand{\GH}{https://github.com/miguelandin/PQC-fault-injection-investigation}
+\newcommand{\repo}[2]{\href{\GH/blob/main/\detokenize{#1}}{\texttt{\detokenize{#2}}}}
+\newcommand{\repodir}[2]{\href{\GH/tree/main/\detokenize{#1}}{\texttt{\detokenize{#2}}}}
+\newcommand{\pqmfile}[2]{\href{https://github.com/mupq/pqm4/blob/0dd10ee5c4572bcf3abb80f46b997edc3055d48c/\detokenize{#1}}{\texttt{\detokenize{#2}}}}
+
+% --- Listados de código ---
+\lstdefinestyle{codigo}{
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible, keepspaces=true,
+  frame=single, rulecolor=\color{black!25}, backgroundcolor=\color{black!3},
+  breaklines=true, showstringspaces=false,
+  xleftmargin=3pt, xrightmargin=3pt, aboveskip=6pt, belowskip=6pt,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+           {ª}{{\textordfeminine}}1 {º}{{\textordmasculine}}1 {·}{{\textperiodcentered}}1
+           {¿}{{?`}}1 {¡}{{!`}}1 {ü}{{\"u}}1 {~}{{\textasciitilde}}1 {^}{{\textasciicircum}}1
+}
+\lstset{style=codigo}
+\setlength{\LTcapwidth}{\textwidth}
+
+\renewcommand{\lstlistingname}{Listado}
+
+\hypersetup{
+  pdftitle={Inyección de fallos sobre la verificación de firmas post-cuánticas en emulación y diseño de contramedidas de software},
+  pdfauthor={Miguel Cabrera Landín},
+  pdfsubject={Técnicas y Metodologías de Investigación en Ciberseguridad (U-tad)},
+  pdfkeywords={ML-DSA, Dilithium, inyección de fallos, criptografía post-cuántica, Cortex-M4, QEMU}
+}
+
+\begin{document}
+
+% ================================================================ PORTADA
+\begin{titlepage}
+  \centering
+  {\large\textbf{U-tad}\par}
+  {\normalsize Las Rozas (Madrid)\par}
+  \vspace{0.6cm}
+  {\normalsize Grado en Ingeniería del Software · 4.\textsuperscript{o} curso\par}
+  {\normalsize Técnicas y Metodologías de Investigación en Ciberseguridad\par}
+  \vspace{3.2cm}
+  {\LARGE\bfseries Inyección de fallos sobre la verificación de firmas post-cuánticas en emulación y diseño de contramedidas de software\par}
+  \vspace{0.6cm}
+  {\Large El caso de ML-DSA-44 en \texttt{pqm4}\par}
+  \vspace{2.8cm}
+  {\large Miguel Cabrera Landín\par}
+  \vspace{0.4cm}
+  {\normalsize Memoria final de la investigación\par}
+  {\normalsize Diciembre de 2026\par}
+  \vfill
+  {\small Repositorio: \url{https://github.com/miguelandin/PQC-fault-injection-investigation}\par}
+\end{titlepage}
+
+% ================================================================ RESUMEN
+\section*{Resumen}
+
+La migración a la criptografía post-cuántica lleva la verificación de firmas ML-DSA (FIPS~204) a microcontroladores que deciden qué firmware se ejecuta en un dispositivo. Este trabajo estudia si esa verificación resiste un único fallo inyectado durante su ejecución y qué contramedidas de software lo impiden. Para ello se construyó un entorno de inyección de fallos determinista, basado en el emulador QEMU (procesador Cortex-M4) y controlado desde el depurador GDB, y se atacó la función de verificación de ML-DSA-44 de la librería \texttt{pqm4} con tres modelos de fallo: el salto de instrucción, aplicado una a una sobre todas las instrucciones de la función; la inversión de cada salto condicional, y la corrupción del valor de retorno. En la implementación sin modificar, un solo fallo basta para que se acepte una firma alterada: saltar la instrucción que fija el rechazo, forzar a cero el valor de retorno o desviar un puntero para que la función lea el desafío válido que dejó en memoria una verificación anterior. Una comparación endurecida elimina todos los puntos explotables dentro de la función con un sobrecoste de un 0,05\,\% en tiempo y de 192 bytes de código, y una doble verificación en el llamador neutraliza además el fallo sobre el valor de retorno a cambio de duplicar el tiempo de verificación. Dos versiones intermedias de la contramedida, correctas en el código fuente, introdujeron puntos explotables nuevos que solo aparecieron al atacar el binario: las contramedidas tienen que validarse sobre el binario final. Los resultados principales se reproducen con dos compiladores (gcc~13.2 y 16.2) en dos equipos distintos.
+
+\textbf{Palabras clave:} ML-DSA, Dilithium, criptografía post-cuántica, inyección de fallos, Cortex-M4, QEMU, contramedidas de software, arranque seguro.
+
+{\small Los términos técnicos se explican la primera vez que aparecen y se recogen en el glosario del anexo~\ref{anx:glosario}.}
+
+\vspace{0.4cm}
+\renewcommand{\contentsname}{Índice}
+{\small\tableofcontents}
+\newpage
+
+% ================================================================ 1
+\section{Introducción: descripción y objetivos de la investigación}
+\label{sec:intro}
+
+\subsection{Motivación}
+
+Una firma digital permite comprobar que un fichero procede de quien dice y que nadie lo ha modificado. Los dispositivos la usan para no ejecutar firmware manipulado: antes de arrancar o de instalar una actualización, verifican su firma. Los esquemas de firma actuales (RSA y curvas elípticas) quedarían rotos ante un ordenador cuántico suficientemente grande. Para anticiparse, el NIST (\emph{National Institute of Standards and Technology}, la agencia de normalización de EE.\,UU.) publicó en agosto de 2024 la norma FIPS~204, que define ML-DSA, un esquema de firma \emph{post-cuántico}, es decir, resistente a ordenadores cuánticos, derivado de CRYSTALS-Dilithium~\cite{fips204}. La migración ya ha llegado a la \emph{raíz de confianza} de algunos chips, el componente que arranca primero y verifica el firmware antes de dejarlo ejecutarse: diseños abiertos como OpenTitan o Caliptra~2.0 incorporan ya firmas post-cuánticas~\cite{garipay}.
+
+La seguridad matemática de un esquema no garantiza la de su implementación. Con acceso físico, un atacante puede perturbar un microcontrolador mientras ejecuta código (bajando el voltaje durante unos nanosegundos, lo que se conoce como \emph{glitch}, alterando el reloj o aplicando un pulso electromagnético o láser) para que se salte una instrucción o calcule un valor erróneo. Es lo que se llama \emph{inyección de fallos}~\cite{ravi19a,dutertre19,breier22}. La verificación de una firma es especialmente sensible porque termina en una decisión binaria: aceptar o rechazar. Si un fallo invierte esa decisión, el dispositivo ejecuta código que nadie ha firmado, sin que el atacante necesite la clave privada ni romper el algoritmo~\cite{bindel16,cardis23}. Garipay demostró en 2025 este tipo de ataque sobre microcontroladores reales con la implementación de Dilithium de la librería \texttt{pqm4}~\cite{garipay}.
+
+Investigar estos ataques sobre hardware es caro y poco reproducible: exige equipo especializado, ajustar con precisión el instante del fallo y repetir miles de intentos. Este trabajo plantea otra vía: reproducir los fallos en un \emph{emulador} (un programa que imita a un procesador) de forma determinista, para localizar qué instrucciones son explotables y usar el mismo entorno para diseñar contramedidas y comprobar que funcionan.
+
+\subsection{Pregunta de investigación e hipótesis}
+
+Los microcontroladores de los \emph{sistemas embebidos}, los pequeños ordenadores integrados en aparatos como routers, coches o tarjetas, ejecutan un programa grabado en su memoria, el firmware, que puede actualizarse. Sobre ellos se plantea:
+
+\textbf{Pregunta.} ¿Es vulnerable a la inyección de fallos la verificación de firmas post-cuánticas en microcontroladores embebidos ARM Cortex-M4, y qué contramedidas de software en C neutralizan ese riesgo con un coste de rendimiento asumible?
+
+\textbf{Hipótesis.} La robustez algorítmica de un esquema post-cuántico no garantiza la robustez de su implementación: un único fallo (un salto de instrucción o la alteración de un registro) en el punto de verificación puede llevar a aceptar una firma inválida, con independencia de la fortaleza matemática del esquema.
+
+\subsection{Objetivos iniciales}
+
+\begin{itemize}
+  \item \textbf{O1.} Desplegar una implementación de ML-DSA (Dilithium) sobre firmware \emph{bare-metal} (sin sistema operativo) que se ejecute en un Cortex-M4 emulado.
+  \item \textbf{O2.} Construir un \emph{harness} de inyección de fallos determinista y reproducible con QEMU y GDB: el programa que automatiza el experimento, es decir, que arranca el emulador, introduce el fallo en una instrucción concreta y registra el resultado.
+  \item \textbf{O3.} Caracterizar el modelo de fallo explotable: qué instrucciones o registros, al alterarse, provocan la aceptación de una firma inválida, y con qué frecuencia.
+  \item \textbf{O4.} Diseñar contramedidas de software y medir su eficacia comparando el éxito del ataque antes y después.
+  \item \textbf{O5.} Cuantificar el coste de cada contramedida en tiempo de ejecución y tamaño de código.
+  \item \textbf{O6 (opcional).} Validar uno de los fallos sobre hardware real (STM32F407) mediante inyección por voltaje. No se ha realizado (apartado~\ref{sec:futuro}).
+\end{itemize}
+
+\subsection{Alcance}
+
+Se estudia la implementación de ML-DSA-44 de \texttt{pqm4} para Cortex-M4. \texttt{pqm4} es una colección de implementaciones post-cuánticas optimizadas para ese procesador, escritas en C y, en las partes más costosas, en lenguaje ensamblador (las instrucciones del procesador una a una)~\cite{pqm4}. Cortex-M4 no es un chip concreto, sino un diseño de procesador de ARM que muchos fabricantes integran en sus microcontroladores, como los STM32F4 de ST.
+
+Quedan fuera del alcance los ataques matemáticos al algoritmo; los ataques de canal lateral, que deducen secretos midiendo el consumo o las emisiones del chip; los ataques de fallo contra la generación de firmas, y otros esquemas de firma (SPHINCS+, XMSS).
+
+\subsection{Evolución de la investigación: cambios y motivos}
+
+La tabla~\ref{tab:cambios} resume cómo cambió el enfoque y por qué.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Cambios a lo largo de la investigación.}
+\label{tab:cambios}
+\begin{tabularx}{\textwidth}{@{}p{2.1cm}LL@{}}
+\toprule
+Momento & Cambio & Motivo \\
+\midrule
+7 nov. (1.\textsuperscript{a} entrega) & De la inyección física con un montaje casero a la emulación determinista con QEMU y GDB. & El montaje casero no podía acertar de forma fiable una ventana de nanosegundos: muchos reinicios y pocos fallos útiles. La emulación es determinista, reproducible y gratuita. \\
+7 nov. & Alcance reducido a ML-DSA. & Tres esquemas no cabían en el plazo. \\
+9 nov. & El veredicto se lee de un registro del procesador vía GDB y no de la salida de texto del emulador. & La salida de texto daba lecturas erróneas en el equipo local (problema P3). \\
+10 nov. (entrega intermedia) & Se entrega el mecanismo validado sobre un programa de control, no sobre ML-DSA. & ML-DSA aún no estaba integrado. \\
+5 dic. & Intento sobre ML-DSA real con un límite de tiempo (6--8 dic.); contramedidas aplazadas. & El trabajo técnico llevaba parado desde el 9 de noviembre y quedaban diez días. \\
+7 dic. & Ataque conseguido sobre ML-DSA-44 real, con la plataforma de emulación que ya incluye \texttt{pqm4}. & Evitó portar la librería, y ya no hizo falta argumentar que el resultado del programa de control se trasladaría a ML-DSA. \\
+10 dic. & Se recuperan las contramedidas (O4, O5), se añade la inversión de saltos y el coste se mide en instrucciones, no en ciclos. & Había margen. QEMU no simula ciclos reales, pero puede contar instrucciones de forma determinista. \\
+11 dic. & Se corrige el barrido, se repite la campaña y se añaden las pruebas de robustez y el ataque a la decisión del llamador. & Revisión de las evidencias antes de redactar la memoria (problema P8). \\
+Final & La validación física (O6) pasa a trabajo futuro. & No hubo tiempo ni se adquirió el hardware. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ================================================================ 2
+\section{Estado del arte}
+\label{sec:estado}
+
+\subsection{Ataques de fallo sobre firmas basadas en retículos}
+
+La sensibilidad de las firmas basadas en retículos (la familia matemática de ML-DSA) a la inyección de fallos se conoce desde antes de la estandarización. Bindel, Buchmann y Krämer (TU Darmstadt) analizaron BLISS, ring-TESLA y GLP y mostraron, entre otros resultados, que anular el desafío o saltar las comprobaciones de la verificación permite aceptar firmas inválidas sin conocer la clave secreta~\cite{bindel16}.
+
+La primera línea práctica sobre \texttt{pqm4} la abrieron Ravi et al. (Nanyang Technological University, Singapur), que con inyección electromagnética y el modelo de salto de instrucción en un Cortex-M4 atacaron Kyber, NewHope, Frodo y Dilithium con muy pocos fallos~\cite{ravi19a}. Groot Bruinderink y Pessl~\cite{bp18} y Ravi et al.~\cite{ravi19b} explotaron el determinismo de la firma de Dilithium para recuperar la clave. Más recientemente, Kelassery Valsaraj y Ravi han señalado en ML-KEM y ML-DSA un punto único de fallo en el puntero a la semilla aleatoria del muestreo, lo han validado con inyección láser sobre un STM32H7 y han encontrado el mismo estilo de implementación en \texttt{pqm4}, liboqs, PQClean y wolfSSL~\cite{valsaraj25}. Todos estos trabajos se centran en la generación de claves y en la firma.
+
+La verificación recibió menos atención hasta Calle Viera, Berzati y Heydemann (Thales y Sorbonne Université)~\cite{cardis23}. Explican que los ataques a la verificación suelen apuntar a la comparación final, que en los dispositivos seguros se implementa con cuidado, y por eso estudian la parte algebraica: analizan la verificación en C de Dilithium con modelos de salto, inversión de test, aleatorización y puesta a cero, y proponen falsificar firmas sin la clave secreta atacando el cálculo intermedio $c\cdot t_1\cdot 2^d$. Validan sus escenarios a nivel algorítmico, con versiones modificadas de Dilithium en Python y no sobre un binario concreto, y proponen contramedidas.
+
+Garipay (Keysight) llevó esta línea a hardware real: con fallos de voltaje sobre microcontroladores Cortex-M (STM32F417) que ejecutaban \texttt{pqm4}, XMSS y SPHINCS+, consiguió que la verificación aceptara firmas falsificadas; en Dilithium, omitiendo el cálculo de $c\cdot t_1\cdot 2^d$, y en las firmas basadas en \emph{hash}, saltando pasos del \emph{checksum} de WOTS+~\cite{garipay}.
+
+\subsection{Contexto: la migración a ML-DSA}
+
+FIPS~204 se publicó el 13 de agosto de 2024~\cite{fips204}. La migración ya ha llegado al arranque seguro, donde la verificación de firma es la única barrera entre un firmware legítimo y uno manipulado~\cite{garipay}. Aumasson, criptógrafo y director de seguridad de Taurus, sitúa la llegada de un ordenador cuántico capaz de romper la criptografía actual hacia 2040, pero recuerda que el riesgo obliga a migrar ya~\cite{aumasson}. Eso implica desplegar implementaciones nuevas, todavía poco auditadas frente a ataques físicos.
+
+En Cortex-M4, la colección de implementaciones post-cuánticas de uso habitual en la investigación es \texttt{pqm4}~\cite{pqm4}: un marco de pruebas y de medida de rendimiento (\emph{benchmarking}), no una librería endurecida contra ataques. Sus mantenedores anuncian en el propio repositorio que ya no se mantiene, que se archivará a partir de enero de 2027 y que, para implementaciones mantenidas, recomiendan \texttt{mldsa-native}~\cite{pqm4repo}.
+
+\subsection{Emulación para la evaluación de fallos}
+
+Simular fallos en un emulador no es nuevo. ARCHIE (Fraunhofer AISEC) es un marco de código abierto basado en QEMU que simula fallos transitorios y permanentes en instrucciones, memoria y registros, independiente de la arquitectura~\cite{archie}. Su motivación es la misma que la de este trabajo: la inyección física exige mucha preparación e inspección manual del código ensamblador.
+
+\subsection{Hueco y aportación de este trabajo}
+
+El trabajo previo sobre la verificación de ML-DSA es analítico y validado a nivel algorítmico~\cite{cardis23}, o exige equipamiento físico y una calibración no determinista~\cite{garipay}. Existen herramientas genéricas de emulación de fallos~\cite{archie}, pero no se ha encontrado publicada su aplicación a la verificación de ML-DSA de \texttt{pqm4}, ni una evaluación de contramedidas sobre su binario. Este trabajo aporta:
+
+\begin{enumerate}
+  \item Un harness determinista, de coste cero, aplicado al binario real de la verificación de ML-DSA-44 de \texttt{pqm4}, con barrido completo de la función y reproducido con dos compiladores en dos equipos.
+  \item La evidencia empírica de que en \texttt{pqm4} la comparación final no está protegida: un solo fallo en el punto de decisión basta para aceptar una firma alterada. Calle Viera et al. asumen que esa comparación se protege en los dispositivos seguros~\cite{cardis23}; este código no lo hace.
+  \item Un punto explotable que depende del escenario y que no se ha encontrado descrito en las referencias revisadas: saltar una instrucción antes de leer el desafío de la firma hace que la función lea un desafío válido que dejó en memoria la verificación anterior.
+  \item Unas contramedidas de software evaluadas sobre el binario, con su coste medido, y la constatación de que dos versiones correctas en el código fuente introducían puntos explotables nuevos en el binario.
+\end{enumerate}
+
+Como límite, el punto explotado es la comprobación final y no el cálculo algebraico de~\cite{cardis23} y~\cite{garipay}: este trabajo no reproduce ese ataque.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Trabajo previo frente a este trabajo.}
+\label{tab:estado}
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}LLLp{1.6cm}L@{}}
+\toprule
+Trabajo & Plataforma & Fallo & Punto atacado & Reprodu\-cibilidad & Resultado \\
+\midrule
+Ravi et al.~\cite{ravi19a} & Cortex-M4 físico (\texttt{pqm4}) & Electro\-magnético, salto de instrucción & Generación de claves y firma & Baja & Recuperación de la clave con pocos fallos \\
+Calle Viera et al.~\cite{cardis23} & Código C; validación en Python & Salto, inversión de test, aleatorización, puesta a cero & Verificación: $c\cdot t_1\cdot 2^d$ & Media & Falsificación sin clave y contramedidas \\
+Garipay~\cite{garipay} & STM32F417 físico & Voltaje & Verificación: $c\cdot t_1\cdot 2^d$; \emph{checksum} de WOTS+ & Baja & Firmas falsas aceptadas en hardware real \\
+ARCHIE~\cite{archie} & QEMU, multiarquitectura & Simulado & Genérico & Alta & Marco de simulación de fallos \\
+\textbf{Este trabajo} & QEMU (Cortex-M4), \texttt{pqm4} & Simulado vía GDB: salto, corrupción de registro, inversión de salto & Verificación de ML-DSA-44: decisión final y barrido completo & Alta & Firma alterada aceptada; contramedidas evaluadas sobre el binario \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ================================================================ 3
+\section{Metodología}
+\label{sec:metodologia}
+
+\subsection{Fases}
+
+El trabajo sigue un enfoque de auditoría técnica por fases, cada una con su propio criterio de éxito (tabla~\ref{tab:fases}). La numeración es la de la propuesta de investigación; las carpetas del repositorio de las fases 1 a 3 conservan los nombres del plan de trabajo final.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Fases de la investigación.}
+\label{tab:fases}
+\begin{tabularx}{\textwidth}{@{}p{1.3cm}p{1.8cm}LL@{}}
+\toprule
+Fase & Fechas & Qué se hace y criterio de éxito & Carpeta \\
+\midrule
+0 & 7--9 nov. & Harness sobre un programa de control mínimo. Éxito: el fallo invierte el veredicto de forma reproducible. & \repodir{experiments/fase0-comprobacion}{fase0-comprobacion} \\
+1 y 2 & 6--7 dic. & Despliegue de ML-DSA-44 en el emulador y campaña de inyección. Éxito: mapa de instrucciones explotables del binario real. & \repodir{experiments/faseB-mldsa44}{faseB-mldsa44} \\
+3 & 10--11 dic. & Contramedidas, nueva campaña y medida del coste. Éxito: menos puntos explotables, con su coste medido. & \repodir{experiments/faseC-hardening}{faseC-hardening} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Entorno experimental}
+
+Todo el trabajo se ejecuta en software y sin hardware de terceros. QEMU~\cite{qemu} es un emulador de código abierto que, con la máquina \texttt{mps2-an386}, imita una placa de desarrollo de ARM con un Cortex-M4. GDB es un depurador: permite detener el procesador emulado en cualquier instrucción, leer y modificar sus registros y continuar, y es la herramienta con la que se inyectan los fallos. Para comprobar que los resultados no dependen del compilador ni de la máquina, se usaron dos entornos independientes (tabla~\ref{tab:entorno}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Entornos de ejecución.}
+\label{tab:entorno}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}LL@{}}
+\toprule
+ & Entorno en la nube & Equipo local \\
+\midrule
+Sistema operativo & Ubuntu 24.04.5 LTS & Arch Linux \\
+Compilador & \texttt{arm-none-eabi-gcc} 13.2.1 & \texttt{arm-none-eabi-gcc} 16.2 \\
+Emulador y depurador & QEMU 8.2.2 y \texttt{gdb-multiarch} 15.1 & QEMU 11.1.3 y GDB 18.1 \\
+\texttt{pqm4} & \multicolumn{2}{l}{\emph{commit} \texttt{0dd10ee} (submódulos \texttt{mupq} \texttt{0a7c576} y \texttt{pqclean} \texttt{2cc6471})} \\
+Opciones de compilación & \multicolumn{2}{l}{\texttt{-O3 -mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Objetivo del ataque}
+
+\textbf{El algoritmo.} ML-DSA-44 es el conjunto de parámetros más pequeño de FIPS~204 (equivalente a Dilithium2), con claves públicas de 1312 bytes y firmas de 2420 bytes. Una firma tiene tres partes: el \emph{desafío} \ct{}, un resumen (\emph{hash}) de 32 bytes; el vector $\mathbf{z}$, y una pista $\mathbf{h}$. El firmante calcula \ct{} a partir del mensaje y de un valor intermedio. El verificador comprueba que $\mathbf{z}$ es pequeño, reconstruye ese valor intermedio a partir de la clave pública, $\mathbf{z}$ y $\mathbf{h}$, recalcula el desafío \ctp{} y acepta la firma solo si \ctp{} = \ct{}~\cite{fips204}. Si alguien altera la firma, el desafío recalculado cambia por completo, porque es un \emph{hash}.
+
+\textbf{La implementación.} En \texttt{pqm4}, la verificación es la función \texttt{crypto\_sign\_verify\_ctx} del fichero \pqmfile{crypto_sign/ml-dsa-44/m4f/sign.c}{sign.c}, que devuelve 0 si la firma es válida y $-1$ si no lo es. La decisión final es la comparación byte a byte del listado~\ref{lst:bucle}, donde \texttt{c} es el desafío de la firma y \texttt{c2} el recalculado.
+
+\begin{lstlisting}[float=htbp,language=C,caption={Decisión final de la verificación en \texttt{pqm4} (\texttt{sign.c}).},label={lst:bucle}]
+shake256_inc_squeeze(c2, CTILDEBYTES, &state);   /* c2: desafío recalculado */
+for (i = 0; i < CTILDEBYTES; ++i) {              /* CTILDEBYTES = 32 */
+  if (c[i] != c2[i])
+    return -1;                                    /* firma rechazada */
+}
+return 0;                                         /* firma válida */
+\end{lstlisting}
+
+\textbf{El firmware objetivo} (\repo{experiments/faseB-mldsa44/fi_target.c}{fi_target.c}) genera un par de claves (siempre las mismas, porque en esta plataforma \texttt{pqm4} usa una aleatoriedad fija), firma un mensaje y ejecuta dos casos:
+
+\begin{itemize}
+  \item \textbf{Caso 1:} verifica la firma válida (resultado esperado: 0, ACEPTADA).
+  \item \textbf{Caso 2:} invierte un bit del primer byte de la firma, que pertenece a \ct{}, y la verifica de nuevo (resultado esperado: $-1$, RECHAZADA).
+\end{itemize}
+
+Se altera \ct{} para que la firma supere las comprobaciones previas y el rechazo ocurra justo en la comparación final. El veredicto se pasa a una función \texttt{report(caso, r)}, y el harness lo lee de un registro del procesador al entrar en ella.
+
+\subsection{Modelo de fallo y harness de inyección}
+
+Se adopta un \textbf{modelo de un único fallo transitorio}: en cada ejecución se inyecta exactamente un fallo, durante la verificación de la firma alterada. El ataque tiene éxito si esa firma pasa a ser ACEPTADA. La tabla~\ref{tab:tecnicas} resume las técnicas: las dirigidas atacan los puntos que un analista elegiría a mano, y los barridos recorren la función entera sin presuponer nada.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Técnicas de inyección.}
+\label{tab:tecnicas}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}LL@{}}
+\toprule
+Técnica & Qué hace & Efecto físico que modela \\
+\midrule
+T1 · salto dirigido & No ejecuta la instrucción que carga el valor de rechazo ($-1$). & Salto de instrucción, un efecto habitual de los \emph{glitches} y de los pulsos electromagnéticos y láser~\cite{ravi19a,dutertre19}. \\
+T2 · corrupción del retorno & Fuerza a 0 el valor que devuelve la función. & Corrupción de un registro. \\
+T3 · inversión del bucle & Invierte una vez la decisión del bucle de comparación. & Inversión de test~\cite{cardis23}. \\
+Barrido de salto & Salta, una a una, cada instrucción de la función. & Salto de instrucción en cualquier punto. \\
+Barrido de inversión de salto & Fuerza, uno a uno, el camino contrario en cada salto condicional. & Inversión de test en cualquier decisión. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El harness (\repo{experiments/faseC-hardening/inject.py}{inject.py}, en Python) repite para cada fallo el mismo ciclo: arranca QEMU detenido, conecta GDB, avanza hasta la verificación de la firma alterada, aplica el fallo, deja terminar y lee el veredicto, que clasifica como \textbf{ACEPTADA}, \textbf{RECHAZADA} o \textbf{sin veredicto} (en los ficheros, \texttt{CRASH} o \texttt{TIMEOUT}: excepción del procesador, instrucción no alcanzada o tiempo agotado). Los objetivos se localizan en el desensamblado de cada binario, por lo que el harness funciona con cualquier compilador aunque cambien las direcciones. El listado~\ref{lst:gdb} muestra las órdenes de GDB que genera para T1.
+
+\begin{lstlisting}[float=htbp,caption={Órdenes de GDB generadas para T1 (gcc 13.2.1).},label={lst:gdb}]
+target remote :PUERTO
+break crypto_sign_verify_ctx
+continue                  # 1.ª entrada: caso 1, firma válida
+continue                  # 2.ª entrada: caso 2, firma alterada
+delete
+break *0x4dd0             # mov.w r5, #-1  (valor de rechazo)
+continue
+set $pc = 0x4dd4          # el fallo: la instrucción no se ejecuta
+delete
+break report if caso == 2
+continue
+printf "VERDICT %d\n", $r1
+\end{lstlisting}
+
+En la fase~3 se amplió para elegir la llamada y la función atacadas, necesario cuando la firma se verifica dos veces, y para barrer las inversiones de salto.
+
+\subsection{Contramedidas diseñadas}
+\label{sec:contramedidas}
+
+Se diseñaron dos contramedidas, que se comparan con \textbf{H0}, el código de \texttt{pqm4} sin modificar: \textbf{H1}, una comparación endurecida dentro de la función de verificación, y \textbf{H2}, H1 más una doble verificación en el llamador. Las dos versiones intermedias de H1 (H1v1 y H1v2), vulnerables, se conservan como evidencia del proceso (apartado~\ref{sec:iteraciones}). La verificación endurecida se compila desde una copia de \texttt{sign.c} (\repo{experiments/faseC-hardening/sign_hardened.c}{sign_hardened.c}; diferencias en \repo{experiments/faseC-hardening/hardening.patch}{hardening.patch}), sin modificar \texttt{pqm4}.
+
+\textbf{H1: comparación endurecida.} Sustituye el bucle del listado~\ref{lst:bucle} por el código del listado~\ref{lst:h1}, que combina cinco mecanismos:
+
+\begin{itemize}
+  \item \textbf{sin salida temprana:} se acumula la diferencia de los 32 bytes, de modo que ningún salto aislado decide el resultado;
+  \item \textbf{redundancia:} una segunda pasada, en orden inverso y con otro acumulador;
+  \item \textbf{integridad del flujo:} se comprueba que los dos bucles completan exactamente 32 vueltas, para detectar un bucle cortado por un fallo;
+  \item \textbf{veredicto derivado de los datos y decisión duplicada:} no hay un valor por defecto guardado en memoria; el resultado se calcula a partir de las diferencias y se vuelve a calcular con los términos en otro orden;
+  \item \textbf{borrado de memoria:} se borran \ct{} y \ctp{} al terminar, para que una verificación posterior no pueda leerlos.
+\end{itemize}
+
+\begin{lstlisting}[float=htbp,language=C,caption={Núcleo de la comparación endurecida H1 (\texttt{sign\_hardened.c}).},label={lst:h1}]
+volatile uint32_t diff1 = 0, diff2 = 0;
+volatile unsigned int n1 = 0, n2 = 0;
+uint32_t acc;
+int r;
+for (i = 0; i < CTILDEBYTES; ++i) {          /* 1.ª pasada */
+  diff1 |= (uint32_t)(c[i] ^ c2[i]);
+  n1++;
+}
+for (i = CTILDEBYTES; i-- > 0;) {            /* 2.ª pasada, orden inverso */
+  diff2 |= (uint32_t)(c2[i] ^ c[i]);
+  n2++;
+}
+acc = diff1 | diff2 | (n1 ^ CTILDEBYTES) | (n2 ^ CTILDEBYTES);
+r = -(int)(acc != 0);                        /* 0 si acepta, -1 si rechaza */
+{                                            /* borrado de c~ y c~' */
+  volatile uint8_t *pc = c, *pc2 = c2;
+  for (i = 0; i < CTILDEBYTES; ++i) { pc[i] = 0; pc2[i] = 0; }
+}
+if (((n2 ^ CTILDEBYTES) | (n1 ^ CTILDEBYTES) | diff2 | diff1) != 0) {
+  r = -1;                                    /* segunda decisión, otro orden */
+}
+return r;
+\end{lstlisting}
+
+\textbf{H2: doble verificación en el llamador.} La técnica T2 corrompe el valor de retorno después de que la función haya terminado, así que ninguna contramedida dentro de ella puede detectarla. Por eso H2 verifica la firma dos veces y solo la acepta si ambas llamadas devuelven 0 (listado~\ref{lst:h2}, en \repo{experiments/faseC-hardening/fi_target.c}{fi_target.c}). Con un único fallo, el atacante solo puede alterar una de las dos.
+
+\begin{lstlisting}[float=htbp,language=C,caption={Doble verificación en el llamador (variante H2).},label={lst:h2}]
+static int verify_policy(size_t siglen)
+{
+  volatile int r1 = crypto_sign_verify(sig, siglen, msg, MLEN, pk);
+  volatile int r2 = crypto_sign_verify(sig, siglen, msg, MLEN, pk);
+  if (r1 == 0 && r2 == 0)
+    return 0;
+  return -1;
+}
+\end{lstlisting}
+
+\subsection{Métricas}
+
+\begin{itemize}
+  \item \textbf{Puntos explotables:} instrucciones cuyo fallo hace aceptar la firma alterada, y su reducción entre H0 y cada variante.
+  \item \textbf{Coste en tiempo:} duración de la verificación medida con el temporizador del sistema (SysTick) y QEMU en modo \texttt{-icount}, en el que el reloj virtual avanza con cada instrucción ejecutada. Es una medida determinista y proporcional a las instrucciones, pero \emph{no en ciclos reales}, por lo que se da en valores relativos.
+  \item \textbf{Coste en código:} tamaño en bytes de las funciones afectadas.
+\end{itemize}
+
+\subsection{Reproducción}
+
+El repositorio contiene todo lo necesario para repetir los experimentos. Desde la raíz:
+
+\begin{lstlisting}
+git clone --recurse-submodules \
+    https://github.com/miguelandin/PQC-fault-injection-investigation.git
+cd PQC-fault-injection-investigation/third_party/pqm4
+git submodule update --init --recursive mupq
+make PLATFORM=mps2-an386 bin/crypto_sign_ml-dsa-44_m4f_test.bin  # HAL y linker script
+
+cd ../../experiments/fase0-comprobacion
+make && GDB=gdb python3 inject.py                  # Fase 0
+
+cd ../faseB-mldsa44
+./build.sh && python3 inject.py --sweep            # Fases 1 y 2 (~2 min)
+
+cd ../faseC-hardening
+./campana.sh results/<compilador>                  # Fase 3 completa (~15 min)
+./robustez.sh                                      # pruebas de robustez (~25 min)
+\end{lstlisting}
+
+\repo{experiments/faseC-hardening/campana.sh}{campana.sh} compila todas las variantes, ejecuta las técnicas dirigidas y los dos barridos sobre cada una, mide el coste y guarda los resultados, junto con las versiones del compilador y del emulador, en la carpeta indicada (por ejemplo, \texttt{results/gcc16}, para no sobrescribir los resultados versionados). Las dependencias y los errores habituales de instalación están en el \repo{README.md}{README.md} del repositorio.
+
+% ================================================================ 4
+\section{Desarrollo y resultados}
+\label{sec:resultados}
+
+\subsection{Fase 0: el mecanismo, validado sobre un programa de control}
+
+Antes de atacar ML-DSA se validó el mecanismo sobre un programa mínimo para Cortex-M4 (\repo{experiments/fase0-comprobacion/verify.c}{verify.c}) cuya función \texttt{verify()} reproduce el punto de decisión de una verificación de firma y recibe siempre una firma inválida. Las dos técnicas aplicadas, saltar la instrucción que escribe el rechazo y forzar a 0 el valor de retorno, consiguieron que se aceptara (2 de 2), y sin fallo se rechazó de forma estable (figura~\ref{fig:fase0}). Esta fase validó el mecanismo, no el ataque a ML-DSA, y así se presentó en la entrega intermedia.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{\textwidth}\centering
+  \includegraphics[width=\textwidth]{figuras/fig1-entorno-referencia.png}
+  \caption{Ejecución de referencia: sin fallo, la firma se rechaza (izquierda); a la derecha, el harness en marcha.}
+\end{subfigure}\par\medskip
+\begin{subfigure}{0.62\textwidth}\centering
+  \includegraphics[width=\textwidth]{figuras/fig2-tabla-campana.png}
+  \caption{Salida del harness: sin fallo, RECHAZADA; con cada técnica, ACEPTADA.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.35\textwidth}\centering
+  \includegraphics[width=\textwidth]{figuras/fig3-results-csv.png}
+  \caption{Resultados (\texttt{results.csv}).}
+\end{subfigure}\par\medskip
+\begin{subfigure}{\textwidth}\centering
+  \includegraphics[width=0.85\textwidth]{figuras/fig4-injection-log.png}
+  \caption{Traza de la campaña: el veredicto se lee de un registro vía GDB.}
+\end{subfigure}
+\caption{Evidencias de la fase 0, capturadas en el equipo local.}
+\label{fig:fase0}
+\end{figure}
+
+\subsection{Fases 1 y 2: ML-DSA-44 sin modificar (H0)}
+
+\textbf{Despliegue y caso base.} ML-DSA-44 de \texttt{pqm4} compila y se ejecuta en QEMU con la plataforma de emulación que incluye la propia librería. Sin fallos, el caso~1 da ACEPTADA y el caso~2 RECHAZADA en todas las ejecuciones y con los dos compiladores, así que cualquier ACEPTADA en el caso~2 se debe al fallo inyectado.
+
+\textbf{Técnicas dirigidas.} La tabla~\ref{tab:dirigidas} recoge los resultados y el listado~\ref{lst:decision} muestra el punto de decisión en el binario, con la línea de \texttt{sign.c} de la que procede cada instrucción.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Técnicas dirigidas sobre H0 (firma alterada, un fallo).}
+\label{tab:dirigidas}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Técnica & gcc 13.2.1 & gcc 16.2 \\
+\midrule
+Sin fallo (caso base) & RECHAZADA & RECHAZADA \\
+T1 · saltar \texttt{mov.w r5, \#-1} & \textbf{ACEPTADA} (\texttt{0x4dd0}) & \textbf{ACEPTADA} (\texttt{0x4d6c}) \\
+T2 · forzar \texttt{r0 = 0} al retornar & \textbf{ACEPTADA} & \textbf{ACEPTADA} \\
+T3 · invertir el bucle de comparación & RECHAZADA (\texttt{0x4dce}) & RECHAZADA (\texttt{0x4d6a}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lstlisting}[float=htbp,caption={Punto de decisión de la verificación en H0 (gcc 13.2.1).},label={lst:decision}]
+sign.c:353   4d70  bl     unpack_sig_h          ; desempaqueta la pista h
+             4d74  mov    r5, r0                ; r5 = 0 si h es válida
+             4d76  cbnz   r0, 4dd0              ; h inválida: rechazo
+             ...
+sign.c:366   4dc0  cmp    r3, r4                ; ¿quedan bytes por comparar?
+             4dc2  beq.n  4dd4                  ; no: firma válida
+sign.c:367   4dc4  ldrb.w r0, [r3], #1          ; c[i]  (desafío de la firma)
+             4dc8  ldrb.w r1, [r2], #1          ; c2[i] (desafío recalculado)
+             4dcc  cmp    r0, r1
+             4dce  beq.n  4dc0                  ; iguales: siguiente byte
+             4dd0  mov.w  r5, #-1               ; distintos: valor de rechazo
+sign.c:372   4dd4  mov    r0, r5                ; valor de retorno
+\end{lstlisting}
+
+Los resultados se explican por cómo compila gcc esta función:
+
+\begin{itemize}
+  \item \textbf{T1 funciona} porque el compilador reúne todos los caminos de salida en el registro \texttt{r5}, que ya vale 0 desde que \texttt{unpack\_sig\_h} validó la pista (\texttt{0x4d74}). Si se salta \texttt{mov.w r5, \#-1}, la función devuelve ese 0: toda la decisión depende de una sola instrucción.
+  \item \textbf{T2 funciona} por definición: el llamador recibe 0 sea cual sea el resultado de la comprobación.
+  \item \textbf{T3 no funciona} con un solo fallo. Al alterar \ct{}, el desafío recalculado no coincide con él en ninguno de sus 32 bytes (comprobado con GDB), así que invertir una iteración del bucle solo desplaza la discrepancia al byte siguiente.
+\end{itemize}
+
+\textbf{Barridos.} La tabla~\ref{tab:barridoH0} resume los barridos sobre H0.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Barridos sobre H0 (firma alterada, un fallo por ejecución).}
+\label{tab:barridoH0}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & gcc 13.2.1 & gcc 16.2 \\
+\midrule
+Barrido de salto: instrucciones & 173 & 174 \\
+\quad ACEPTADA & \textbf{2} (\texttt{0x4c9e}, \texttt{0x4dd0}) & \textbf{2} (\texttt{0x4c36}, \texttt{0x4d6c}) \\
+\quad RECHAZADA & 145 & 146 \\
+\quad Sin veredicto & 26 & 26 \\
+Inversión de salto: ejecuciones (saltos condicionales) & 20 (10) & 20 (10) \\
+\quad ACEPTADA & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los dos puntos explotables son las mismas instrucciones con los dos compiladores, aunque cambien sus direcciones. El primero es el de T1. El segundo es una instrucción \texttt{mov r1, r8} que nadie habría elegido a mano y que solo encontró el barrido: prepara el argumento de \texttt{unpack\_sig\_c}, la función que copia el desafío desde la firma, a la que apunta \texttt{r8}. Si se salta, \texttt{r1} conserva el valor que dejó la llamada anterior, que resulta ser la dirección del búfer \texttt{c2}, donde se guarda el desafío recalculado. El listado~\ref{lst:residual}, obtenido con GDB en el momento del fallo, muestra qué contiene.
+
+\begin{lstlisting}[float=htbp,caption={Memoria en el punto \texttt{0x4c9e} durante el caso 2 (gcc 13.2.1).},label={lst:residual}]
+CASO2 en 0x4c9e: r1=0x203fe210  r8=0x0000a1e4 (firma)
+firma alterada  c~[0..7]:  0xff 0x4e 0x98 0xec 0x45 0x8d 0xd9 0xcc
+memoria en r1   [0..7]:    0xfe 0x4e 0x98 0xec 0x45 0x8d 0xd9 0xcc
+\end{lstlisting}
+
+El búfer conserva el desafío que calculó la verificación válida del caso~1 (\texttt{0xfe}\ldots), mientras que la firma contiene el alterado (\texttt{0xff}\ldots). Con el fallo, la función toma el desafío válido, el recalculado coincide con él y la firma alterada se acepta. El punto depende del escenario: exige que en esa memoria quede un desafío válido para la misma clave y el mismo mensaje, algo plausible en un cargador de arranque que verifica varias imágenes seguidas o reintenta una verificación.
+
+En conjunto, el 1,2\,\% de las instrucciones de la función (2 de 173) son explotables con un salto, y ninguna inversión de salto acepta la firma.
+
+\subsection{Fase 3: contramedidas}
+
+\subsubsection{Tres versiones hasta una comparación sin puntos explotables}
+\label{sec:iteraciones}
+
+La comparación endurecida necesitó tres versiones. Las dos primeras eran correctas en el código fuente, pero el barrido encontró en el binario puntos explotables que no existían en H0 (tabla~\ref{tab:iteraciones} y listado~\ref{lst:v1v2}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Versiones de la contramedida H1 (gcc 13.2.1).}
+\label{tab:iteraciones}
+\begin{tabularx}{\textwidth}{@{}p{1.1cm}Lp{3.3cm}L@{}}
+\toprule
+Versión & Cambio respecto a la anterior & Puntos explotables en el barrido & Causa \\
+\midrule
+v1 & Comparación sin salida temprana, doble pasada, control del número de vueltas y borrado; resultado inicializado a $-1$ en la pila (\texttt{ret = -1}). & \textbf{3} (\texttt{0x4dda}, \texttt{0x4ddc}, \texttt{0x4de2}), además de T1 y T2 & Un 0 que dejó la verificación anterior en la posición de \texttt{ret} (dos puntos) y un registro que ya vale 0 (uno). \\
+v2 & Sin valor por defecto: el veredicto se deriva de los datos, con una única decisión. & \textbf{1} (\texttt{0x4e48}), además de T2 & El compilador reutiliza un registro que ya contiene un resultado parcial nulo. \\
+v3 (H1) & Decisión duplicada, recalculada con los términos en otro orden. & \textbf{0}; solo T2 sigue aceptando & --- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[float=htbp,caption={Instrucciones explotables de las versiones intermedias (gcc 13.2.1).},label={lst:v1v2}]
+; v1 (sign_hardened_v1.c): inicialización del resultado
+4dda  add    r3, sp, #20      ; r3 = &ret
+4ddc  mov.w  r2, #-1          ; ret = -1 ...
+4de2  str    r2, [r3, #0]     ; ... se guarda en la pila
+; v2 (sign_hardened_v2.c): cálculo del veredicto
+4e3a  ldr    r4, [r3, #0]     ; r4 = n1
+4e3e  eor.w  r4, r4, #32      ; r4 = n1 ^ 32 = 0
+4e42  orrs   r0, r4           ; r0 = diff1 | diff2 | ...
+4e44  eor.w  r3, r3, #32      ; r3 = n2 ^ 32
+4e48  orr.w  r4, r0, r3       ; si se salta, r4 sigue valiendo 0
+\end{lstlisting}
+
+En la \textbf{v1}, saltar la escritura (\texttt{0x4de2}) o el cálculo de su dirección (\texttt{0x4dda}) deja en \texttt{ret} el 0 que escribió en esa misma posición la verificación válida anterior: el mismo fenómeno de memoria residual que el punto \texttt{0x4c9e}, introducido esta vez por la propia contramedida. Saltar la carga de $-1$ (\texttt{0x4ddc}) guarda el contenido previo de \texttt{r2}, que ya vale 0. En la \textbf{v2}, el compilador reutiliza \texttt{r4}: si se salta la última \texttt{orr}, conserva un resultado parcial que vale 0 porque el primer bucle dio sus 32 vueltas. La \textbf{v3} recalcula la decisión con los términos en otro orden (listado~\ref{lst:h1}), y un único fallo en el primer cálculo ya no basta.
+
+\subsubsection{Resultados de las variantes}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Resultados por variante con gcc 13.2.1 (firma alterada, un fallo). Barridos: aceptaciones / total.}
+\label{tab:resultados13}
+\begin{tabularx}{\textwidth}{@{}p{4.1cm}LLLL@{}}
+\toprule
+Variante & T1 & T2 & Barrido de salto & Inversión de salto \\
+\midrule
+H0 & \textbf{ACEPTADA} & \textbf{ACEPTADA} & \textbf{2} / 173 & 0 / 20 \\
+H1v1 & \textbf{ACEPTADA} & \textbf{ACEPTADA} & \textbf{3} / 232 & 0 / 30 \\
+H1v2 & sin veredicto & \textbf{ACEPTADA} & \textbf{1} / 221 & 0 / 22 \\
+H1 & RECHAZADA & \textbf{ACEPTADA} & 0 / 235 & 0 / 24 \\
+H2, fallo en la 1.\textsuperscript{a} verificación & RECHAZADA & RECHAZADA & 0 / 235 & 0 / 24 \\
+H2, fallo en la 2.\textsuperscript{a} verificación & RECHAZADA & RECHAZADA & 0 / 235 & 0 / 24 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reproducción con gcc 16.2 en el equipo local. Barridos: aceptaciones / total.}
+\label{tab:resultados16}
+\begin{tabularx}{\textwidth}{@{}p{4.1cm}LLLL@{}}
+\toprule
+Variante & T1 & T2 & Barrido de salto & Inversión de salto \\
+\midrule
+H0 & \textbf{ACEPTADA} & \textbf{ACEPTADA} & \textbf{2} / 173 & 0 / 20 \\
+H1 & RECHAZADA o sin veredicto & \textbf{ACEPTADA} & 0 / 221 & 0 / 24 \\
+H2, fallo en la 1.\textsuperscript{a} verificación & RECHAZADA o sin veredicto & RECHAZADA & 0 / 221 & 0 / 24 \\
+H2, fallo en la 2.\textsuperscript{a} verificación & RECHAZADA o sin veredicto & RECHAZADA & 0 / 221 & 0 / 24 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los dos compiladores dan los mismos resultados (la reproducción con gcc~16.2 se hizo antes de corregir el barrido, problema P8, y por eso excluye la instrucción de retorno). \textbf{H1} elimina todos los puntos explotables del barrido y resiste T1, pero no puede proteger T2, porque ese fallo ocurre después del \texttt{return}, en el valor que recibe el llamador. \textbf{H2} cierra también T2: ninguna técnica acepta la firma alterada, se inyecte el fallo en la primera verificación o en la segunda. La figura~\ref{fig:mapa} compara los barridos.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig5-mapa-barrido.png}
+\caption{Mapa del barrido de salto de instrucción sobre la función de verificación (gcc 13.2.1): una celda por instrucción, coloreada según el veredicto, y a la derecha los puntos explotables de cada variante.}
+\label{fig:mapa}
+\end{figure}
+
+\subsubsection{La decisión del llamador}
+
+H2 traslada la decisión final de la función de verificación a la del llamador, \texttt{verify\_policy}. Para comprobar si esa nueva decisión es a su vez un punto único, se atacó también \texttt{verify\_policy} durante la verificación de la firma alterada (tabla~\ref{tab:llamador}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Ataque a la decisión del llamador en H2 (gcc 13.2.1).}
+\label{tab:llamador}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Técnica & Resultado \\
+\midrule
+T1 · saltar la carga de $-1$ & RECHAZADA \\
+T2 · forzar \texttt{r0 = 0} al retornar de \texttt{verify\_policy} & \textbf{ACEPTADA} \\
+Barrido de salto & 0 / 33 instrucciones \\
+Inversión de salto & 0 / 2 ejecuciones \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ningún salto de instrucción ni ninguna inversión de salto en \texttt{verify\_policy} acepta la firma alterada, porque las dos verificaciones devuelven $-1$ y la función necesita ver dos ceros. Pero forzar a 0 su propio valor de retorno sí la acepta: la doble verificación no elimina el punto único, lo traslada un nivel más arriba.
+
+\subsubsection{Coste}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Coste de las contramedidas (gcc 13.2.1).}
+\label{tab:coste}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Variante & \makecell[l]{Tiempo de verificación\\(unidades de SysTick, \texttt{-icount})} & \makecell[l]{Tamaño de la función\\de verificación} & \makecell[l]{Tamaño de la función\\del llamador} \\
+\midrule
+H0 & 31\,538 (referencia) & 516 B & 44 B \\
+H1 & 31\,555 (\textbf{+0,05\,\%}) & 708 B (\textbf{+192 B}, +37\,\%) & 44 B \\
+H2 & 63\,110 (\textbf{$\times$2,00}) & 708 B & 88 B \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El trabajo adicional de H1 (dos bucles de 32 iteraciones y un borrado de 64 bytes) es despreciable frente al resto de la verificación, y H2 duplica el tiempo, como era de esperar (tabla~\ref{tab:coste}). En un Cortex-M4 físico cabe esperar las mismas proporciones, pero no las mismas cifras absolutas.
+
+\subsection{Reproducibilidad y robustez}
+
+\textbf{Determinismo.} El barrido de H0 con gcc~13.2.1 se ha ejecutado tres veces en días distintos (7, 10 y 11 de diciembre) con el mismo veredicto en cada instrucción. Al repetir la campaña completa de la fase~3 tras corregir el barrido (problema P8), las 1\,492 ejecuciones que ya existían dieron exactamente el mismo resultado; solo se añadió, por variante, la instrucción de retorno, sin veredicto en todas.
+
+\textbf{Dos equipos y dos compiladores.} Con gcc~16.2, en el equipo local, cambian las direcciones pero no las instrucciones explotables ni las conclusiones. Entre dos ejecuciones en ese equipo, 2 de las 173 instrucciones de H0 cambiaron de resultado (una de sin veredicto a RECHAZADA y otra de CRASH a TIMEOUT), nunca hacia ni desde ACEPTADA: el harness espera un tiempo fijo a que QEMU arranque y aplica un límite de tiempo real, y en un equipo con carga alguna ejecución puede quedarse sin veredicto por motivos ajenos al fallo (problema P7).
+
+\textbf{Otras firmas.} Para descartar que los resultados dependan de una firma concreta, se repitió la campaña de H0, H1 y H2 con otros cuatro pares de mensaje y byte alterado (tabla~\ref{tab:robustez}). El patrón se repite en todos, y ninguna inversión de salto acepta la firma en ninguna variante.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Pruebas de robustez (gcc 13.2.1). Cada celda: puntos explotables del barrido de salto / instrucciones · T1 · T2 (A = ACEPTADA, R = RECHAZADA o sin veredicto).}
+\label{tab:robustez}
+\footnotesize
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Mensaje firmado & Byte & H0 & H1 & H2 \\
+\midrule
+\texttt{Firmware-v1.0-actualizacion-OTA} & 17 & 2/173 · A · A & 0/235 · R · A & 0/235 · R · R \\
+\texttt{Firmware-v1.0-actualizacion-OTA} & 31 & 2/173 · A · A & 0/235 · R · A & 0/235 · R · R \\
+\texttt{Bootloader-stage2-build-20261211} & 0 & 2/173 · A · A & 0/235 · R · A & 0/235 · R · R \\
+\texttt{x} & 0 & 2/173 · A · A & 0/235 · R · A & 0/235 · R · R \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Resumen de evidencias}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Evidencias y su ubicación en el repositorio (enlaces a GitHub).}
+\label{tab:evidencias}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{4.3cm}L@{}}
+\toprule
+Evidencia & Ubicación \\
+\midrule
+Fase 0: código, resultados y traza & \repodir{experiments/fase0-comprobacion}{fase0-comprobacion/} (\repo{experiments/fase0-comprobacion/results.csv}{results.csv}, \repo{experiments/fase0-comprobacion/injection_log.txt}{injection_log.txt}) \\
+Fase 0: capturas (figura~\ref{fig:fase0}) & \repodir{docs/assets}{docs/assets/} \\
+Fases 1 y 2: firmware, compilación y harness & \repo{experiments/faseB-mldsa44/fi_target.c}{fi_target.c}, \repo{experiments/faseB-mldsa44/build.sh}{build.sh}, \repo{experiments/faseB-mldsa44/inject.py}{inject.py} \\
+Fases 1 y 2: resultados & \repodir{experiments/faseB-mldsa44/results}{faseB-mldsa44/results/} (gcc 13.2.1) y \repodir{experiments/faseB-mldsa44/results/gcc16}{results/gcc16/} \\
+Fase 3: contramedidas & \repo{experiments/faseC-hardening/sign_hardened.c}{sign_hardened.c}, \repo{experiments/faseC-hardening/sign_hardened_v1.c}{sign_hardened_v1.c}, \repo{experiments/faseC-hardening/sign_hardened_v2.c}{sign_hardened_v2.c}, \repo{experiments/faseC-hardening/hardening.patch}{hardening.patch}, \repo{experiments/faseC-hardening/fi_target.c}{fi_target.c} \\
+Fase 3: scripts & \repo{experiments/faseC-hardening/build.sh}{build.sh}, \repo{experiments/faseC-hardening/inject.py}{inject.py}, \repo{experiments/faseC-hardening/campana.sh}{campana.sh}, \repo{experiments/faseC-hardening/robustez.sh}{robustez.sh} \\
+Fase 3: resultados y coste & \repodir{experiments/faseC-hardening/results}{faseC-hardening/results/} (incluye \repo{experiments/faseC-hardening/results/bench.txt}{bench.txt} y \repo{experiments/faseC-hardening/results/toolchain.txt}{toolchain.txt}), \repodir{experiments/faseC-hardening/results/gcc16}{results/gcc16/} y \repodir{experiments/faseC-hardening/results/robustez}{results/robustez/} \\
+Historial de cambios & \repo{docs/CHANGELOG.md}{CHANGELOG.md} y el historial de \emph{commits} \\
+Registro de uso de IA & \repo{docs/assets/prompts.md}{prompts.md} y \repo{docs/assets/registro-ia-diciembre.md}{registro-ia-diciembre.md} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ================================================================ 5
+\section{Problemas encontrados y soluciones}
+\label{sec:problemas}
+
+La tabla~\ref{tab:problemas} recoge los problemas que surgieron durante la investigación, la fase en la que aparecieron y cómo se resolvieron.
+
+{\small
+\begin{xltabular}{\textwidth}{@{}p{0.75cm}p{1.6cm}LL@{}}
+\caption{Problemas y cómo se resolvieron.}\label{tab:problemas}\\
+\toprule
+N.\textsuperscript{o} & Fase & Problema & Solución \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\footnotesize\emph{\tablename~\thetable{} (continuación)}}\\
+\toprule
+N.\textsuperscript{o} & Fase & Problema & Solución \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+P1 & Propuesta & El ataque físico con un montaje casero no podía acertar de forma fiable una ventana de nanosegundos. & Emulación determinista con QEMU y GDB; la validación física queda como objetivo opcional. \\
+P2 & Propuesta & Atacar ML-DSA, SPHINCS+ y XMSS no cabía en el plazo. & Alcance reducido a ML-DSA. \\
+P3 & 0 & El veredicto se leía de la salida de texto de QEMU, que daba lecturas erróneas con el depurador conectado. & Lectura del veredicto en un registro vía GDB, determinista e independiente de la versión de QEMU. \\
+P4 & 1 y 2 & Integrar \texttt{pqm4} sin sistema operativo parecía exigir portar el arranque y la capa de hardware; faltaban además submódulos y, en Arch Linux, la librería C (\texttt{newlib}). & Plataforma de emulación que ya trae \texttt{pqm4}, inicialización recursiva de submódulos y paquete \texttt{arm-none-eabi-newlib}, documentado en el README. \\
+P5 & 1 y 2 & Si la firma alterada fallaba una comprobación previa, el rechazo no ocurría en la comparación que se quería atacar. & Alterar el desafío \ct{}, que supera esas comprobaciones. \\
+P6 & 1 y 2 & Las direcciones de las instrucciones cambian con el compilador. & El harness localiza los objetivos en el desensamblado de cada binario. \\
+P7 & 1 a 3 & La categoría sin veredicto mezcla excepciones, instrucciones no alcanzadas y límites de tiempo, y su reparto varió entre ejecuciones en el equipo local. & Documentado como limitación; no afecta a ningún resultado ACEPTADA. Mejora pendiente: esperar al servidor de GDB en lugar de un tiempo fijo. \\
+P8 & 3 & El barrido dejó de incluir la última instrucción de cada función (el retorno) al filtrar las constantes del desensamblado. & Corrección del cálculo de la instrucción siguiente y repetición de la campaña completa el 11 de diciembre. \\
+P9 & 3 & La primera versión de la contramedida introdujo tres puntos explotables: un 0 residual en la pila y un registro que ya valía 0. & Veredicto derivado de los datos, sin valor por defecto (v2). \\
+P10 & 3 & La segunda versión introdujo un punto por la reutilización de un registro. & Decisión duplicada con otro orden de términos (v3). \\
+P11 & 3 & La corrupción del valor de retorno (T2) no se puede detectar dentro de la función, y el harness solo inyectaba en una llamada fija. & Doble verificación en el llamador (H2) y opciones del harness para elegir llamada y función. \\
+P12 & 3 & QEMU no simula ciclos reales, y la primera medida de tiempo variaba entre ejecuciones porque seguía el reloj del equipo. & Medida con \texttt{-icount}, determinista y proporcional a las instrucciones, presentada como coste relativo. \\
+P13 & Plan & El trabajo técnico estuvo parado entre el 9 de noviembre y el 5 de diciembre. & Replanificación con bloques de duración limitada y horas de corte. \\
+\end{xltabular}
+}
+
+
+% ================================================================ 6
+\section{Discusión de los resultados}
+\label{sec:discusion}
+
+\subsection{Respuesta a la pregunta de investigación}
+
+\textbf{Sí, la verificación es vulnerable.} En la implementación de ML-DSA-44 de \texttt{pqm4} para Cortex-M4, un único fallo basta para aceptar una firma alterada, de tres formas: saltando la instrucción que fija el rechazo, corrompiendo el valor de retorno o desviando un puntero hacia un desafío válido residual. La hipótesis se confirma: la fortaleza matemática de ML-DSA no interviene en ninguno de estos ataques.
+
+\textbf{Sí, hay contramedidas de software con un coste asumible.} La comparación endurecida elimina los puntos explotables dentro de la función por un coste despreciable (+0,05\,\% de tiempo y 192 bytes). El fallo sobre el valor de retorno exige actuar en el llamador, y la doble verificación lo consigue al doble de coste: asumible en un arranque, que verifica una vez por encendido, y a valorar en verificaciones muy frecuentes.
+
+\subsection{Qué significan los resultados}
+
+\textbf{La decisión era una sola instrucción.} El código fuente tiene varios \texttt{return -1} y un \texttt{return 0}, pero el compilador los reúne en un único registro de salida, de modo que en el binario la decisión depende de una instrucción. No es un error de \texttt{pqm4}, que no pretende resistir fallos, sino una consecuencia normal de la optimización. El bucle de comparación, en cambio, resiste por sí solo la inversión de su test, porque los dos desafíos difieren en sus 32 bytes y haría falta un fallo por byte; concuerda con la observación de~\cite{cardis23} de que atacar la comprobación final puede requerir más fallos que la parte algebraica, pero no protege frente a T1.
+
+\textbf{Todos los puntos explotables aprovechan valores que ya estaban ahí.} De los seis puntos encontrados en el código sin endurecer y en las versiones intermedias, cinco aprovechan un 0 que ya estaba en un registro (\texttt{0x4dd0} en H0, \texttt{0x4ddc} en v1, \texttt{0x4e48} en v2) o en la pila (\texttt{0x4dda} y \texttt{0x4de2} en v1), y el sexto (\texttt{0x4c9e} en H0), un desafío válido que quedó en la pila. El 0 significa a la vez aceptar y es el valor más habitual en registros y memoria recién usados, así que un fallo que impide escribir o calcular algo tiende a dejar justamente un 0. Lección de diseño: el valor interno de éxito no debería ser fácil de obtener por accidente.
+
+\textbf{La memoria compartida entre verificaciones es una superficie de ataque.} En teoría, cada verificación es independiente; en la práctica, todas usan la misma pila, y una verificación válida deja allí datos que un fallo puede hacer leer a la siguiente. Ocurrió en \texttt{pqm4} y en la primera contramedida. El punto \texttt{0x4c9e} es además un fallo sobre un puntero, el mismo tipo de punto único que~\cite{valsaraj25} señala en el muestreo de ML-KEM y ML-DSA.
+
+\textbf{El endurecimiento hay que validarlo sobre el binario.} Las versiones v1 y v2 habrían superado una revisión del código fuente; fallaron por decisiones del compilador (dónde guardar una variable, qué registro reutilizar) que no se ven en el fuente y que cambian con cada versión u opción de compilación.
+
+\textbf{No existe un último punto inmune.} La doble verificación cierra el fallo sobre el retorno de la verificación, pero el mismo fallo, aplicado al valor que devuelve el llamador, vuelve a aceptar la firma (tabla~\ref{tab:llamador}). La redundancia de software no elimina la última decisión, la que ejecuta o no el firmware: la traslada. Esa decisión debe endurecerse igual y complementarse con defensas de hardware, como los detectores de \emph{glitches}. A cambio, H2 protege más de lo medido: con un solo fallo también debería resistir los ataques algebraicos de~\cite{cardis23,garipay}, porque la segunda verificación se ejecuta sin fallo. Es un razonamiento, no un resultado: este trabajo no ha reproducido esos ataques.
+
+\subsection{Comparación con los trabajos previos}
+
+Los resultados concuerdan con la literatura: la comprobación final es un punto único de fallo~\cite{bindel16,cardis23}, y la verificación de \texttt{pqm4} es vulnerable a fallos, como Garipay demostró sobre hardware~\cite{garipay}. La aportación es complementaria: frente al trabajo físico, localiza las instrucciones exactas de forma exhaustiva y reproducible; frente al analítico, trabaja sobre el binario real. Las contramedidas de~\cite{cardis23} protegen la parte algebraica, y las de este trabajo, la decisión: una implementación robusta necesitaría ambas.
+
+\subsection{Validez}
+
+\textbf{Interna.} Los resultados son deterministas: tres ejecuciones del barrido de H0 coinciden, la repetición de la campaña completa reprodujo sus 1\,492 ejecuciones anteriores y los puntos explotables son los mismos con dos compiladores, dos versiones de QEMU y dos equipos. El caso base no produce falsos positivos, y las variaciones observadas afectan solo a instrucciones no explotables (problema P7).
+
+\textbf{De constructo.} El salto de instrucción, la corrupción de un registro y la inversión de un test son modelos de fallo establecidos que los ataques físicos producen en la práctica~\cite{ravi19a,dutertre19,breier22}. Pero son abstracciones: un \emph{glitch} real puede saltar varias instrucciones, corromper la instrucción leída o alterar datos, y su efecto depende del chip.
+
+\textbf{Externa.} QEMU no modela el \emph{pipeline} ni los tiempos de memoria de un Cortex-M4 real, y la placa emulada no es un STM32F4. Los resultados se refieren a una implementación, un conjunto de parámetros (ML-DSA-44) y unas opciones de compilación (\texttt{-O3}); el método, en cambio, es general, porque el harness recalcula los objetivos para cualquier binario.
+
+\subsection{Limitaciones}
+
+\begin{itemize}
+  \item \textbf{Un solo fallo.} Con dos fallos coordinados, factibles con plataformas de inyección múltiple de bajo coste~\cite{traitor}, se podrían atacar las dos verificaciones de H2 o las dos decisiones de H1.
+  \item \textbf{Alcance del barrido.} Se barren la función de verificación y la del llamador, no las funciones a las que llaman, donde actúan los ataques algebraicos de~\cite{cardis23}.
+  \item \textbf{Fallos sobre datos.} No se han modelado fallos sobre la memoria (por ejemplo, sobre la clave pública) ni sobre la instrucción leída.
+  \item \textbf{Emulación.} Nada se ha validado sobre hardware físico, y el coste se mide en instrucciones, no en ciclos, y solo con gcc~13.2.1.
+  \item \textbf{Una implementación,} de una librería que ya no se mantiene~\cite{pqm4repo}.
+\end{itemize}
+
+% ================================================================ 7
+\section{Impacto organizacional}
+\label{sec:impacto}
+
+\subsection{Dónde se juega la verificación de firma}
+
+La verificación de una firma separa el código legítimo del manipulado en varios puntos críticos de una organización: el \textbf{arranque seguro}, donde la raíz de confianza verifica el firmware antes de ejecutarlo; las \textbf{actualizaciones de firmware}, el canal por el que una flota entera recibe código nuevo; los \textbf{dispositivos que custodian claves}, como módulos de seguridad hardware (HSM), tarjetas inteligentes y elementos seguros, y la \textbf{cadena de suministro}, en la que fabricantes, integradores y talleres manejan los dispositivos con acceso físico.
+
+\subsection{Qué significa el resultado}
+
+Aceptar una firma falsa en el arranque o en una actualización equivale a \textbf{ejecutar firmware arbitrario con los máximos privilegios del dispositivo}: el atacante puede persistir, extraer claves o datos o usarlo como entrada a la red. Este trabajo muestra que, con el código de \texttt{pqm4}, basta un único fallo, sin la clave privada y sin romper el algoritmo.
+
+El ataque exige acceso físico, lo que limita quién puede ejecutarlo (alguien de dentro, un actor de la cadena de suministro o quien se haga con un dispositivo desplegado), pero dos factores agravan el riesgo. \textbf{Las flotas ejecutan el mismo binario}, de modo que el punto explotable de un dispositivo es el de todos los de su modelo. Y \textbf{localizar el punto ya es barato}: un entorno como este lo encuentra en minutos y sin hardware, y al atacante solo le queda ajustar el instante del fallo físico, como hizo Garipay~\cite{garipay}. La herramienta que sirve para defender también abarata el ataque, lo que refuerza la urgencia de endurecer.
+
+\subsection{Por qué la robustez matemática no basta}
+
+FIPS~204 garantiza la seguridad de ML-DSA frente a un ordenador cuántico, pero no dice nada de cómo se comporta una implementación cuando el hardware falla~\cite{fips204}. Quien tome el código de \texttt{pqm4} tal cual hereda un punto de fallo único en la decisión más crítica del dispositivo, y endurecer el fuente no basta: dos versiones de la contramedida que habrían superado una revisión de código fueron explotables. Ninguna implementación endurecida debería darse por buena sin pruebas de fallos sobre el binario que se despliega.
+
+\subsection{Cambiar de algoritmo no resuelve el problema}
+
+Lo atacado en este trabajo es la verificación de una firma ML-DSA, es decir, de un algoritmo post-cuántico, y el ataque no rompe sus matemáticas: aprovecha cómo el microcontrolador ejecuta la decisión de aceptar o rechazar. Por eso cambiar a otro algoritmo post-cuántico no elimina el riesgo. CNSA~2.0, la guía de la NSA para los sistemas de seguridad nacional de EE.\,UU., da a la firma de software y firmware el plazo más temprano (preferir algoritmos post-cuánticos desde 2025 y usarlos en exclusiva en 2030) y recomienda para ella los esquemas basados en \emph{hash} LMS y XMSS; ML-DSA es su algoritmo de firma de uso general~\cite{cnsa}. Pero Garipay mostró que XMSS y SPHINCS+ también aceptan firmas falsas con fallos de voltaje~\cite{garipay}: la fragilidad está en la implementación, no en la familia del algoritmo.
+
+La urgencia no se debe al riesgo de \emph{cosechar ahora y descifrar después} que describe Aumasson~\cite{aumasson}, que afecta a la confidencialidad y no a las firmas, sino a la \textbf{vida útil de los dispositivos}: un chip desplegado hoy seguirá verificando firmas cuando exista un ordenador cuántico, y su raíz de confianza no se puede cambiar después.
+
+\subsection{Gobernanza: auditar implementaciones, no solo algoritmos}
+
+Aumasson propone gestionar la transición en cuatro fases continuas: observar, evaluar, decidir y actuar~\cite{aumasson}. Este trabajo sugiere ampliar dos. \textbf{Evaluar} no debería limitarse a qué algoritmo usa cada sistema: en los dispositivos con exposición física hay que preguntar qué implementación usan y si se ha probado su resistencia a fallos. \textbf{Decidir} debería incluir requisitos a los proveedores: pruebas de inyección de fallos sobre la verificación y la garantía de que el binario entregado es el evaluado. La \emph{agilidad criptográfica}, la capacidad de cambiar de algoritmo sin rehacer el sistema, tiene así una consecuencia poco tenida en cuenta: cada cambio de algoritmo, librería o compilador reabre la superficie de fallos y obliga a repetir la evaluación, algo que una campaña en emulación permite integrar en el ciclo de desarrollo.
+
+\subsection{Recomendaciones}
+
+\begin{enumerate}
+  \item \textbf{Inventariar los puntos de verificación de firma con exposición física} y priorizarlos por el impacto de aceptar código falso.
+  \item \textbf{Exigir una comparación endurecida en la verificación:} cuesta un +0,05\,\% de tiempo y 192 bytes y elimina los puntos explotables dentro de la función con un solo fallo.
+  \item \textbf{Verificar dos veces en las decisiones críticas y endurecer también la decisión final de la aplicación,} la que ejecuta o no el firmware.
+  \item \textbf{Borrar de la memoria los datos de cada verificación} al terminar: los restos de una verificación anterior causaron tres de los puntos explotables.
+  \item \textbf{Validar las contramedidas sobre el binario final} en cada cambio de compilador, opciones o librería.
+  \item \textbf{Complementar con defensas de hardware y validación física} en los dispositivos de mayor riesgo.
+  \item \textbf{Trasladar estos requisitos a los proveedores} en los pliegos y contratos de compra.
+\end{enumerate}
+
+% ================================================================ 8
+\section{Consideraciones éticas y divulgación}
+\label{sec:etica}
+
+\textbf{Entorno.} Todos los experimentos se ejecutaron en emulación, sobre código abierto y en equipos propios. No se ha atacado ningún sistema ni dispositivo de terceros.
+
+\textbf{Doble uso.} El entorno y los resultados sirven tanto para defender como para atacar: indican qué instrucción hay que perturbar. Se publican porque su valor defensivo, evaluar contramedidas sobre el binario de forma barata y reproducible, es mayor que la ventaja que dan a un atacante, que sigue necesitando acceso físico y la capacidad de inyectar fallos con precisión, y porque la clase de ataque ya es pública.
+
+\textbf{Divulgación coordinada.} Esta investigación no ha dado lugar a una vulnerabilidad no publicada, por cuatro motivos: (1) la clase de ataque es pública: la sensibilidad de la verificación de las firmas basadas en retículos a los fallos está documentada desde 2016~\cite{bindel16}, se analizó para Dilithium en 2023~\cite{cardis23} y se demostró sobre hardware con \texttt{pqm4} en 2025~\cite{garipay}; (2) \texttt{pqm4} es un marco de pruebas que no afirma resistir fallos~\cite{pqm4}, y sus mantenedores han anunciado que ya no se mantiene y que se archivará a partir de enero de 2027~\cite{pqm4repo}; (3) todos los ataques requieren acceso físico y la capacidad de inyectar fallos, el modelo de amenaza conocido de esta clase, y (4) el punto de memoria residual es una variante de esa misma clase que depende del escenario de prueba. Por ello no se ha iniciado ningún proceso de divulgación ni se ha retenido información en esta memoria. Si en el trabajo futuro se encontraran los mismos puntos en una implementación mantenida, como \texttt{mldsa-native}, se comunicarían a sus mantenedores antes de publicar los detalles.
+
+% ================================================================ 9
+\section{Conclusiones y trabajo futuro}
+\label{sec:conclusiones}
+
+\subsection{Conclusiones}
+
+\begin{enumerate}
+  \item \textbf{Un solo fallo basta.} En la implementación de ML-DSA-44 de \texttt{pqm4} para Cortex-M4, un único fallo acepta una firma alterada de tres formas: saltando la instrucción de rechazo, corrompiendo el valor de retorno o desviando la lectura del desafío hacia un valor válido residual. La hipótesis de partida queda confirmada.
+  \item \textbf{El punto de decisión es una sola instrucción en el binario,} aunque el código fuente tenga varios caminos de salida, porque el compilador los unifica.
+  \item \textbf{Una comparación endurecida elimina los puntos explotables dentro de la función} por un coste despreciable (+0,05\,\% de tiempo y 192 bytes), y \textbf{la doble verificación cierra el fallo sobre el valor de retorno} al doble de coste, aunque la última decisión del sistema sigue necesitando protección.
+  \item \textbf{Las contramedidas deben validarse sobre el binario:} dos versiones correctas en C fueron explotables por decisiones del compilador que no se ven en el fuente.
+  \item \textbf{La memoria compartida entre verificaciones es una superficie de ataque} que apareció tanto en la implementación original como en la primera contramedida.
+  \item \textbf{La emulación determinista es una herramienta práctica para esta evaluación:} localiza los puntos explotables de forma exhaustiva y reproducible, con dos compiladores y dos equipos, sin hardware.
+\end{enumerate}
+
+\subsection{Cumplimiento de los objetivos}
+
+La tabla~\ref{tab:objetivos} resume el grado de cumplimiento de cada objetivo.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Grado de cumplimiento de los objetivos.}
+\label{tab:objetivos}
+\begin{tabularx}{\textwidth}{@{}p{5.2cm}p{2.3cm}L@{}}
+\toprule
+Objetivo & Estado & Evidencia \\
+\midrule
+O1 · ML-DSA en Cortex-M4 emulado & Cumplido & ML-DSA-44 de \texttt{pqm4} en QEMU, con casos válido y alterado. \\
+O2 · Harness determinista & Cumplido & Ejecuciones repetidas idénticas; dos compiladores y dos equipos. \\
+O3 · Modelo de fallo explotable & Cumplido & 2 puntos explotables de 173 instrucciones, más T1 y T2. \\
+O4 · Contramedidas y su eficacia & Cumplido & H1: 0 puntos dentro de la función; H2: ninguna aceptación. \\
+O5 · Coste de las contramedidas & Cumplido en parte & Coste relativo en instrucciones y tamaño de código; no en ciclos reales. \\
+O6 · Validación física (opcional) & No realizado & Trabajo futuro (apartado~\ref{sec:futuro}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Trabajo futuro}
+\label{sec:futuro}
+
+\begin{itemize}
+  \item \textbf{Validación física (O6):} reproducir T1 y el punto de memoria residual con fallos de voltaje sobre una placa STM32F407 y medir el coste de las contramedidas en ciclos reales.
+  \item \textbf{Ampliar el barrido} a las funciones llamadas por la verificación, para cubrir los ataques algebraicos de~\cite{cardis23} y~\cite{garipay}, y generar firmas falsificadas para comprobar si la doble verificación los neutraliza.
+  \item \textbf{Modelos de fallo más ricos:} varios fallos coordinados, fallos sobre datos en memoria y corrupción de instrucciones, en la línea de ARCHIE~\cite{archie}.
+  \item \textbf{Otras implementaciones y parámetros:} \texttt{mldsa-native}, ML-DSA-65 y ML-DSA-87, otras opciones de compilación y, por coherencia con CNSA~2.0, LMS y XMSS.
+  \item \textbf{Integración continua:} convertir la campaña en una prueba automática que se ejecute con cada cambio de compilador o de código.
+\end{itemize}
+
+% ================================================================ 10
+\section{Uso de IA}
+\label{sec:ia}
+
+\subsection{Herramientas}
+
+\begin{itemize}
+  \item \textbf{Claude (Anthropic)}, en un proyecto de claude.ai con un entorno de ejecución Linux en la nube, en el que se compilaron y ejecutaron los experimentos con gcc~13.2.1 (tabla~\ref{tab:entorno}). Se usó entre el 7 y el 11 de noviembre y entre el 5 y el 12 de diciembre.
+  \item \textbf{Gemini (Google)}, en la primera entrega, para redactar las fichas de las charlas analizadas.
+\end{itemize}
+
+\subsection{Tareas realizadas con IA}
+
+La tabla~\ref{tab:tareasia} resume, por fase, las tareas en las que se usó IA.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Tareas realizadas con IA.}
+\label{tab:tareasia}
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}L@{}}
+\toprule
+Fase & Tarea \\
+\midrule
+1.\textsuperscript{a} entrega & Redacción formal de las fichas y del análisis de las charlas a partir de las notas del autor (Gemini). \\
+Entrega intermedia & Programa de control, arranque, \emph{linker script} y harness de la fase 0; corrección del harness; redacción de la memoria intermedia y del registro de cambios. \\
+Planificación & Propuesta del plan de trabajo de la entrega final. \\
+Fases 1 y 2 & Localización de la función de verificación en \texttt{pqm4}; firmware objetivo, compilación y harness; ejecución de la campaña con gcc~13.2.1; análisis de los puntos explotables. \\
+Fase 3 & Diseño e implementación de las contramedidas (v1 a v3 y doble verificación); ampliación del harness; campañas con gcc~13.2.1, medida del coste, pruebas de robustez y corrección del barrido. \\
+Memoria final & Búsqueda y verificación de referencias; redacción de los textos; tablas y figuras a partir de los resultados. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{El código de las fases 0 a 3 lo generó la IA.} El autor lo revisó, ejecutó los experimentos principales en su equipo y validó las decisiones y los textos (apartados~\ref{sec:sinia} y~\ref{sec:verificacion}).
+
+\subsection{Tareas realizadas sin IA}
+\label{sec:sinia}
+
+\begin{itemize}
+  \item \textbf{Diseño de la investigación:} elección del tema, pregunta, hipótesis, objetivos y alcance.
+  \item \textbf{Selección y análisis de las fuentes:} búsqueda, visionado y análisis de las charlas, y comprobación de los datos citados contra los vídeos originales.
+  \item \textbf{Toma de decisiones} durante todo el proceso, como el paso a la emulación, el límite de tiempo del ataque a ML-DSA real o la incorporación de las contramedidas, en varios casos eligiendo entre alternativas que propuso la IA.
+  \item \textbf{Revisión del código generado y de los resultados.}
+  \item \textbf{Verificación independiente de los resultados:} los experimentos principales (fase 0, fases 1 y 2, y las variantes H0, H1 y H2 de la fase 3) se ejecutaron también a mano en el equipo local, con otro compilador, para comprobar que los resultados de la IA no eran erróneos ni inventados.
+  \item \textbf{Control de versiones} del repositorio y validación de los textos.
+\end{itemize}
+
+\subsection{Verificación aplicada}\label{sec:verificacion}
+
+\begin{itemize}
+  \item \textbf{Reproducción independiente:} los resultados principales se reprodujeron en el equipo local con gcc~16.2, con los mismos puntos explotables y las mismas conclusiones. Las versiones intermedias de la contramedida, el ataque a la decisión del llamador y las pruebas de robustez solo se han ejecutado en el entorno de la nube.
+  \item \textbf{Determinismo:} el barrido de referencia se repitió tres veces en días distintos y la campaña completa dos veces, con resultados idénticos.
+  \item \textbf{Cifras:} todas las cifras de esta memoria se recalcularon con \emph{scripts} a partir de los ficheros de resultados del repositorio.
+  \item \textbf{Fuentes:} cada referencia se contrastó con su fuente primaria (IACR ePrint, DOI, NIST, repositorio de \texttt{pqm4}); en esa revisión se corrigió una atribución y se descartó una referencia que no se pudo verificar.
+  \item \textbf{Código:} cada \emph{script} se validó por su efecto real en el emulador, y las contramedidas, con el barrido completo, que fue el que detectó los fallos de las versiones v1 y v2.
+\end{itemize}
+
+\subsection{Registro de uso}
+
+El registro de uso se adjunta en el anexo~\ref{anx:registro}.
+
+% ================================================================ REFERENCIAS
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{fips204} National Institute of Standards and Technology, ``Module-Lattice-Based Digital Signature Standard,'' FIPS~204, ago. 2024, doi: \href{https://doi.org/10.6028/NIST.FIPS.204}{10.6028/NIST.FIPS.204}.
+
+\bibitem{garipay} F. Garipay, ``Bypassing PQC Signature Verification with Fault Injection,'' Black Hat USA, 2025. [En línea]. Disponible: \url{https://www.youtube.com/watch?v=JS30uepSuMo}
+
+\bibitem{ravi19a} P. Ravi, D. B. Roy, S. Bhasin, A. Chattopadhyay y D. Mukhopadhyay, ``Number `Not Used' Once -- Practical Fault Attack on pqm4 Implementations of NIST Candidates,'' en \emph{Proc. COSADE}, LNCS 11421, 2019, pp. 232--250. Cryptology ePrint Archive, 2018/211.
+
+\bibitem{dutertre19} J. Dutertre, T. Riom, O. Potin y J. Rigaud, ``Experimental Analysis of the Laser-Induced Instruction Skip Fault Model,'' en \emph{Proc. NordSec}, 2019.
+
+\bibitem{breier22} J. Breier y X. Hou, ``How Practical Are Fault Injection Attacks, Really?,'' \emph{IEEE Access}, vol. 10, pp. 113122--113130, 2022.
+
+\bibitem{bindel16} N. Bindel, J. Buchmann y J. Krämer, ``Lattice-Based Signature Schemes and Their Sensitivity to Fault Attacks,'' en \emph{Proc. FDTC}, 2016, pp. 63--77.
+
+\bibitem{cardis23} A. Calle Viera, A. Berzati y K. Heydemann, ``Fault Attacks Sensitivity of Public Parameters in the Dilithium Verification,'' en \emph{Proc. CARDIS}, 2023. Cryptology ePrint Archive, 2023/1796.
+
+\bibitem{pqm4} M. J. Kannwischer, J. Rijneveld, P. Schwabe y K. Stoffelen, ``pqm4: Testing and Benchmarking NIST PQC on ARM Cortex-M4,'' Cryptology ePrint Archive, 2019/844, 2019.
+
+\bibitem{bp18} L. Groot Bruinderink y P. Pessl, ``Differential Fault Attacks on Deterministic Lattice Signatures,'' \emph{IACR Trans. Cryptographic Hardware and Embedded Systems}, vol. 2018, n.\textsuperscript{o}~3, pp. 21--43, 2018.
+
+\bibitem{ravi19b} P. Ravi, M. P. Jhanwar, J. Howe, A. Chattopadhyay y S. Bhasin, ``Exploiting Determinism in Lattice-based Signatures: Practical Fault Attacks on pqm4 Implementations of NIST Candidates,'' en \emph{Proc. AsiaCCS}, 2019. Cryptology ePrint Archive, 2019/769.
+
+\bibitem{valsaraj25} H. Kelassery Valsaraj y P. Ravi, ``When Randomness Isn't Random: Practical Fault Attack on Post-Quantum Lattice Standards,'' Cryptology ePrint Archive, 2025/2009, 2025 (preprint).
+
+\bibitem{aumasson} J.-P. Aumasson, ``Post-Quantum Cryptography: A Realistic Guide to Manage the Transition,'' Black Hat Asia, 2026. [En línea]. Disponible: \url{https://www.youtube.com/watch?v=_M0of-6aLpk}
+
+\bibitem{pqm4repo} mupq, ``pqm4: Post-quantum crypto library for the ARM Cortex-M4,'' repositorio de código, \emph{commit} 0dd10ee, nov. 2026. [En línea]. Disponible: \url{https://github.com/mupq/pqm4}
+
+\bibitem{archie} F. Hauschild, K. Garb, L. Auer, B. Selmke y J. Obermaier, ``ARCHIE: A QEMU-Based Framework for Architecture-Independent Evaluation of Faults,'' en \emph{Proc. FDTC}, 2021, doi: \href{https://doi.org/10.1109/FDTC53659.2021.00013}{10.1109/FDTC53659.2021.00013}.
+
+\bibitem{qemu} F. Bellard, ``QEMU, a Fast and Portable Dynamic Translator,'' en \emph{Proc. USENIX Annual Technical Conference, FREENIX Track}, 2005.
+
+\bibitem{traitor} L. Claudepierre, P. Péneau, D. Hardy y E. Rohou, ``TRAITOR: A Low-Cost Evaluation Platform for Multifault Injection,'' en \emph{Proc. ASSS}, 2021.
+
+\bibitem{cnsa} National Security Agency, ``Announcing the Commercial National Security Algorithm Suite 2.0,'' Cybersecurity Advisory, sep. 2022.
+
+\end{thebibliography}
+
+% ================================================================ ANEXOS
+\clearpage
+\appendix
+\section{Estructura del repositorio}
+\label{anx:repo}
+
+\begin{lstlisting}
+README.md                         instalación, dependencias y problemas conocidos
+docs/
+  paper/                          esta memoria (LaTeX, figuras y PDF)
+  memoria-entrega-intermedia.md   entrega intermedia
+  CHANGELOG.md                    historial de cambios
+  plan-final.md                   plan de la entrega final
+  drafts/                         borradores de secciones
+  assets/                         capturas, figura 5 y registros de uso de IA
+  (y los documentos de la primera entrega: análisis de charlas y propuesta)
+experiments/
+  fase0-comprobacion/             fase 0: programa de control y harness inicial
+  faseB-mldsa44/                  fases 1 y 2: ataque a ML-DSA-44
+  faseC-hardening/                fase 3: contramedidas, campaña y robustez
+third_party/pqm4/                 submódulo pqm4 (commit 0dd10ee)
+\end{lstlisting}
+
+\section{Glosario}
+\label{anx:glosario}
+
+\begin{multicols}{2}\small
+\begin{description}[style=nextline,leftmargin=0.4cm,itemsep=1pt,font=\normalfont\bfseries]
+  \item[Arranque seguro] Proceso por el que un dispositivo solo ejecuta el firmware cuya firma ha verificado.
+  \item[\emph{Bare-metal}] Programa que se ejecuta directamente sobre el microcontrolador, sin sistema operativo.
+  \item[\emph{Benchmarking}] Medida del rendimiento (tiempo, memoria) de una implementación.
+  \item[Canal lateral (ataque de)] Ataque que deduce secretos midiendo el consumo, el tiempo o las emisiones de un chip.
+  \item[Cortex-M4] Diseño de procesador de ARM para microcontroladores, que integran muchos fabricantes (por ejemplo, la familia STM32F4 de ST).
+  \item[Desafío (\ct{})] Resumen de 32 bytes incluido en una firma ML-DSA. El verificador lo recalcula (\ctp{}) y la firma es válida si ambos coinciden.
+  \item[Emulador] Programa que imita el comportamiento de un procesador o de una placa completa; aquí, QEMU.
+  \item[Ensamblador] Lenguaje de programación de más bajo nivel, en el que cada línea es una instrucción del procesador.
+  \item[FIPS 204] Norma federal de EE.\,UU., publicada por el NIST en 2024, que define ML-DSA.
+  \item[Firma digital] Dato que demuestra quién ha emitido un fichero y que nadie lo ha modificado.
+  \item[Firmware] Programa grabado en la memoria de un dispositivo que controla su funcionamiento.
+  \item[GDB] Depurador que permite detener un programa, inspeccionar y modificar sus registros y su memoria, y continuar.
+  \item[\emph{Glitch}] Perturbación breve del voltaje o del reloj que hace que el procesador ejecute mal una instrucción.
+  \item[Harness] Programa que automatiza las ejecuciones de un experimento y registra sus resultados.
+  \item[\texttt{-icount}] Modo de QEMU en el que el reloj virtual avanza con cada instrucción ejecutada.
+  \item[Implementación de referencia] Código portable y sin optimizar que publican los autores de un algoritmo. La de \texttt{pqm4} no lo es: es una implementación optimizada para Cortex-M4.
+  \item[Inyección de fallos] Ataque físico que perturba un chip durante la ejecución para que cometa un error aprovechable.
+  \item[ML-DSA (Dilithium)] Esquema de firma post-cuántico basado en retículos, estandarizado en FIPS~204. ML-DSA-44 es su conjunto de parámetros más pequeño.
+  \item[NIST] \emph{National Institute of Standards and Technology}, la agencia de normalización de EE.\,UU.
+  \item[Post-cuántico] Que resiste ataques realizados con un ordenador cuántico.
+  \item[\texttt{pqm4}] Colección de implementaciones post-cuánticas optimizadas para Cortex-M4, con sus pruebas y medidas de rendimiento.
+  \item[QEMU] Emulador de código abierto; aquí emula una placa de ARM con un Cortex-M4 (\texttt{mps2-an386}).
+  \item[Raíz de confianza] Componente de un chip que arranca primero y verifica el resto del firmware antes de ejecutarlo.
+  \item[Registro] Pequeña memoria interna del procesador en la que se guardan los valores con los que opera.
+  \item[Salto de instrucción] Modelo de fallo en el que una instrucción no se ejecuta.
+  \item[Sistema embebido] Ordenador integrado en un aparato para una tarea concreta, como un router, un coche o una tarjeta.
+  \item[SysTick] Temporizador del sistema de los procesadores Cortex-M.
+\end{description}
+\end{multicols}
+
+\section{Registro de uso de IA}
+\label{anx:registro}
+
+El registro de uso de IA se mantiene en el repositorio, con las horas de cada sesión, las tareas realizadas con IA y la verificación aplicada:
+
+\begin{itemize}
+  \item \repo{docs/assets/prompts.md}{prompts.md}: primera entrega y entrega intermedia (7--11 de noviembre).
+  \item \repo{docs/assets/registro-ia-diciembre.md}{registro-ia-diciembre.md}: entrega final (5--12 de diciembre).
+\end{itemize}
+
+\end{document}
+

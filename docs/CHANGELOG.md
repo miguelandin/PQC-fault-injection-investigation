@@ -4,6 +4,32 @@ Registro de avances de la investigación *Inyección de fallos sobre la
 verificación de firmas PQC en emulación y diseño de contramedidas de software*.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/).
 
+## [2026-12-12]
+### Añadido
+- **Memoria final en LaTeX** (`docs/paper/`): `memoria.tex`, figuras, PDF compilado
+  (`20261212_memoria-final.pdf`) e instrucciones de compilación en su README. Sustituye al
+  borrador en Markdown, que pasa a `docs/drafts/memoria-final-borrador.md`.
+- `experiments/fase0-comprobacion/`: programa de control, harness y resultados de la fase 0
+  (entrega intermedia).
+### Cambiado
+- Memoria revisada a partir de la lectura completa del autor: fases con la numeración de la
+  propuesta (0, 1 y 2, 3), términos técnicos definidos en su primer uso y glosario (anexo B),
+  fragmentos de código en lugar de números de línea, enlaces a los ficheros del repositorio
+  (rama `main`), estilo impersonal, portada de U-tad y nuevo apartado 7.4 (cambiar de
+  algoritmo no resuelve el problema).
+- `pqm4` se describe como colección optimizada y marco de *benchmarking*, no como
+  implementación de referencia.
+- Uso de IA (apartado 10): tareas sin IA reescritas (diseño, fuentes, decisiones, revisión y
+  verificación independiente en el equipo local); se indica qué experimentos se ejecutaron solo
+  en la nube (versiones intermedias, decisión del llamador y robustez).
+- Problemas renumerados: el error del barrido es ahora P8 (P9 en el registro del 11/12).
+- README: estructura con `fase0-comprobacion` y `docs/paper/`.
+### Corregido
+- Discusión: el punto `0x4c9e` aprovecha un desafío válido que queda en la pila, no un 0.
+- Reproducibilidad con gcc 16.2: entre las dos ejecuciones cambiaron dos instrucciones de H0,
+  una de sin veredicto a RECHAZADA y otra de CRASH a TIMEOUT (antes se describían ambas como
+  cambios entre RECHAZADA y sin veredicto).
+
 ## [2026-12-11]
 ### Añadido
 - **Memoria final** (`docs/memoria-final.md`): los 9 puntos del enunciado más impacto
