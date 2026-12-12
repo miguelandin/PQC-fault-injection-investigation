@@ -1,0 +1,65 @@
+REGISTRO DE USO DE IA — Investigación PQC Fault Injection (entrega final)
+Asignatura: Técnicas y Metodologías de Investigación en Ciberseguridad
+Herramienta de IA: Claude (Anthropic), en un proyecto de claude.ai con entorno de ejecución Linux
+Continuación de prompts.md (7-11 de noviembre). Todas las horas en hora de Madrid.
+
+== 2026-12-05 ==
+- 20:00  Plan de trabajo de la entrega final (docs/plan-final.md): bloques A-F y limite de
+         tiempo para el intento sobre ML-DSA real (hora de corte: 8/12, 20:00).
+         Tareas con IA: propuesta del plan. Decision del alumno: aceptarlo.
+
+== 2026-12-06 ==
+- 23:14  B1: localizacion de la verificacion en pqm4 (commit 0dd10ee): implementacion m4f,
+         crypto_sign_verify_ctx (sign.c 274-372), punto de decision en el bucle c != c2
+         (366-368) y dependencias necesarias para compilar.
+         Tareas con IA: lectura y analisis del codigo de pqm4.
+
+== 2026-12-07 ==
+- 18:04  Fase B completada en el entorno de la IA (gcc 13.2.1, QEMU 8.2.2, GDB 15.1):
+         ML-DSA-44 compilado con la plataforma mps2-an386 de pqm4; fi_target.c, build.sh e
+         inject.py generados por la IA. Base RECHAZADA; T1 y T2 ACEPTADA; T3 RECHAZADA;
+         barrido de 173 instrucciones con 2 ACEPTADA (0x4dd0 y 0x4c9e).
+         Tareas con IA: codigo, ejecucion de la campaña, analisis y README.
+         Verificacion: baseline sin falsos positivos; ejecucion repetida.
+- 23:10  El alumno reproduce la campaña en su equipo (Arch Linux, gcc 16.2): mismas
+         instrucciones explotables con otras direcciones (0x4d6c y 0x4c36). Sube codigo y
+         evidencias al repositorio (commit 8eeadd0).
+         Verificacion: reproduccion independiente con otro compilador y otro equipo.
+
+== 2026-12-08 ==
+- 19:00  Bloque C1-C2: borrador del estado del arte y tabla comparativa. Busqueda y
+         verificacion de 10 referencias contra fuentes primarias (IACR ePrint, DOI, NIST,
+         PDF de CARDIS 2023); corregida la atribucion de Bindel et al. (BLISS, ring-TESLA y
+         GLP, no Dilithium); formato IEEE.
+         Verificacion del alumno: datos de la charla de Garipay contrastados con el video.
+- 20:25  Comprobacion de los resultados de la Fase B en el repositorio contra los CSV;
+         unificada la terminologia (CRASH). Actualizacion del CHANGELOG.
+
+== 2026-12-10 ==
+- 17:06  Fase C: diseño e implementacion de las contramedidas (sign_hardened.c, versiones
+         v1 a v3, y doble verificacion en el llamador), ampliacion de inject.py (--call,
+         --branch, --jobs) y campañas con gcc 13.2.1. Las versiones v1 y v2 resultaron
+         explotables en el barrido; la v3 no. Coste medido con QEMU -icount.
+         Decision del alumno: incluir una contramedida medida, con limite de tiempo.
+         Tareas con IA: diseño, codigo, ejecucion y analisis.
+- 17:53  El alumno reproduce H0, H1, H2 y H2 con fallo en la 2.a verificacion con gcc 16.2
+         en su equipo (results/gcc16): mismas conclusiones.
+- 18:10  Borrador de C3-C5 (impacto organizacional, gobernanza y recomendaciones).
+         Verificacion: CNSA 2.0 contrastado con varias fuentes; descartada una referencia
+         que no se pudo verificar.
+
+== 2026-12-11 ==
+- 14:34  Memoria final. Revision de todas las evidencias del repositorio (commit bc1acf6):
+         * detectado que el barrido de la Fase C omitia la ultima instruccion de cada
+           funcion (P9); corregido inject.py y repetida la campaña completa con gcc 13.2.1
+           (nuevo campana.sh);
+         * pruebas de robustez con otros mensajes y bytes alterados (nuevo robustez.sh);
+         * barrido de la decision del llamador en H2 (nueva opcion --func);
+         * comprobaciones con GDB: contenido de la pila en 0x4c9e y bytes coincidentes
+           entre c~ y c~'; tercera ejecucion del barrido de H0 identica a las anteriores.
+         Busqueda bibliografica adicional: incorporado Kelassery Valsaraj y Ravi (ePrint
+         2025/2009); verificadas las paginas de Bindel et al. (FDTC 2016) y Ravi et al.
+         (COSADE 2019).
+         Redaccion de la memoria final a partir de los borradores validados y de los CSV.
+         Tareas con IA: codigo, ejecucion, analisis y redaccion.
+         Verificacion: cifras recalculadas con scripts a partir de los CSV.

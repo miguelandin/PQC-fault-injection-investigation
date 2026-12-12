@@ -9,6 +9,8 @@ Derivado de experiments/faseB-mldsa44/inject.py. Cambios:
   --branch   barrido de inversión de salto: en cada salto condicional de la función se fuerza,
              una sola vez, el camino contrario (modelo "test inversion" de CARDIS 2023).
   --jobs J   ejecuciones en paralelo.
+  --func F   función atacada (por defecto crypto_sign_verify_ctx; con verify_policy se ataca la
+             decisión del llamador en H2).
 
 Modelo: un único fallo transitorio en la llamada elegida. Veredicto: r1 al entrar en
 report(caso=2, r) -> 0 = ACEPTADA (fallo explotable).
@@ -23,6 +25,7 @@ Barridos:
   SWEEP_branch : inversión de cada salto condicional (1ª ejecución)
 
 Uso:  python3 inject.py --elf fi_H1.elf [--call 2] [--sweep] [--branch] [--out results_H1.csv]
+      python3 inject.py --elf fi_H2.elf --func verify_policy --call 2 --sweep --branch
 """
 import argparse, csv, re, subprocess, time, socket, os, shutil
 from concurrent.futures import ThreadPoolExecutor
@@ -74,14 +77,28 @@ quit
     return "CRASH", out
 
 
-def disasm(elf):
-    """Instrucciones de FUNC como lista de (addr, texto)."""
+def disasm_all(elf):
+    """Todas las líneas de FUNC, incluidas las constantes .word, como (addr, texto)."""
     dis = subprocess.run(["arm-none-eabi-objdump", "-d", "--no-show-raw-insn", elf],
                          capture_output=True, text=True).stdout
     block = dis.split(f"<{FUNC}>:")[1].split("\n\n")[0]
     return [(int(m.group(1), 16), m.group(2).strip())
-            for m in re.finditer(r"^\s+([0-9a-f]+):\s+(.*)$", block, re.M)
-            if not m.group(2).strip().startswith(".word")]
+            for m in re.finditer(r"^\s+([0-9a-f]+):\s+(.*)$", block, re.M)]
+
+
+def disasm(elf):
+    """Instrucciones de FUNC (sin las constantes .word) como lista de (addr, texto)."""
+    return [(a, t) for a, t in disasm_all(elf) if not t.startswith(".word")]
+
+
+def func_end(elf):
+    """Dirección siguiente al final de FUNC, según la tabla de símbolos."""
+    nm = subprocess.run(["arm-none-eabi-nm", "-S", elf], capture_output=True, text=True).stdout
+    for line in nm.splitlines():
+        f = line.split()
+        if len(f) == 4 and f[3] == FUNC:
+            return (int(f[0], 16) & ~1) + int(f[1], 16)
+    return None
 
 
 def targeted(elf):
@@ -111,8 +128,20 @@ def targeted(elf):
 
 
 def sweep_targets(elf):
-    addrs = [a for a, _ in disasm(elf)]
-    return [(a, b) for a, b in zip(addrs, addrs[1:])]
+    """(instrucción, dirección siguiente) para TODAS las instrucciones de la función.
+    La siguiente dirección es la de la línea posterior del listado (aunque sea una constante
+    .word) o, para la última, el final de la función. Hasta el 11/12/2026 la última
+    instrucción (el retorno) quedaba fuera del barrido de la Fase C."""
+    lines = disasm_all(elf)
+    end = func_end(elf)
+    out = []
+    for i, (a, t) in enumerate(lines):
+        if t.startswith(".word"):
+            continue
+        nxt = lines[i + 1][0] if i + 1 < len(lines) else end
+        if nxt is not None:
+            out.append((a, nxt))
+    return out
 
 
 COND = re.compile(r"^(b(eq|ne|cs|hs|cc|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le)(\.[nw])?|cbn?z)\s")
@@ -131,7 +160,7 @@ def branch_targets(elf):
 
 
 def main():
-    global CALL
+    global CALL, FUNC
     ap = argparse.ArgumentParser()
     ap.add_argument("--elf", default="fi_H1.elf")
     ap.add_argument("--call", type=int, default=2)
@@ -139,8 +168,10 @@ def main():
     ap.add_argument("--branch", action="store_true")
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--out", default="results.csv")
+    ap.add_argument("--func", default=FUNC)
     a = ap.parse_args()
     CALL = a.call
+    FUNC = a.func
 
     jobs = [(n, ad, b, d, 120) for n, ad, b, d in targeted(a.elf)]
     if a.sweep:
@@ -154,7 +185,7 @@ def main():
                              f"break *{ad:#x}\ncontinue\nset $pc = {to:#x}\ndelete",
                              f"{lab} (-> {to:#x})", 60))
 
-    print(f"GDB: {GDB} · elf: {a.elf} · llamada: {CALL} · ejecuciones: {len(jobs)}")
+    print(f"GDB: {GDB} · elf: {a.elf} · función: {FUNC} · llamada: {CALL} · ejecuciones: {len(jobs)}")
     with ThreadPoolExecutor(a.jobs) as ex:
         res = list(ex.map(lambda j: run_gdb(a.elf, j[2], j[4]), jobs))
 

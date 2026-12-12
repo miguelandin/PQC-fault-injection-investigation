@@ -23,7 +23,15 @@
 static uint8_t pk[CRYPTO_PUBLICKEYBYTES];
 static uint8_t sk[CRYPTO_SECRETKEYBYTES];
 static uint8_t sig[CRYPTO_BYTES];
-static const uint8_t msg[] = "Firmware v1.0 - actualizacion OTA";
+/* Mensaje y byte alterado configurables para las pruebas de robustez (robustez.sh);
+ * los valores por defecto son los de todas las campañas de la Fase C. */
+#ifndef FI_MSG
+#define FI_MSG "Firmware v1.0 - actualizacion OTA"
+#endif
+#ifndef FI_ALT_BYTE
+#define FI_ALT_BYTE 0
+#endif
+static const uint8_t msg[] = FI_MSG;
 #define MLEN (sizeof(msg) - 1)
 
 volatile int verdict[3];
@@ -74,7 +82,7 @@ int main(void)
 #endif
   report(1, r);
 
-  sig[0] ^= 0x01;  /* altera c~ */
+  sig[FI_ALT_BYTE] ^= 0x01;  /* altera c~ (bytes 0..31) */
   r = verify_policy(siglen);
   report(2, r);
 

@@ -7,9 +7,10 @@ Investigación de la asignatura *Técnicas y Metodologías de Investigación en 
 ## Estructura
 
 ```
-docs/                       memoria, propuesta, análisis de fuentes, plan, CHANGELOG
+docs/                       memorias (intermedia y final), propuesta, análisis de fuentes, plan, CHANGELOG
 experiments/
   faseB-mldsa44/            inyección de fallos sobre ML-DSA-44 real (pqm4)
+  faseC-hardening/          contramedidas de software, campaña completa y pruebas de robustez
 third_party/pqm4/           submódulo pqm4 (commit 0dd10ee)
 ```
 
@@ -51,6 +52,7 @@ El `make` genera `obj/libpqm4hal.a` y `obj/ldscript.ld`, que necesitan los exper
 | Experimento | Qué hace | Instrucciones |
 |---|---|---|
 | `experiments/faseB-mldsa44` | Fallos sobre `crypto_sign_verify` de ML-DSA-44 (pqm4 `m4f`) | [README](experiments/faseB-mldsa44/README.md) |
+| `experiments/faseC-hardening` | Contramedidas (comparación endurecida y doble verificación), campaña completa, coste y robustez | [README](experiments/faseC-hardening/README.md) |
 
 Resumen rápido:
 
@@ -64,9 +66,18 @@ python inject.py --sweep    # + barrido de salto de instrucción (~2 min)
 
 Resultado esperado: baseline RECHAZADA; T1 (salto) y T2 (corrupción de `r0`) ACEPTADA; T3 (flag Z, 1 fallo) RECHAZADA.
 
+```
+cd experiments/faseC-hardening
+./campana.sh results/<compilador>   # todas las variantes, barridos y coste (~15 min)
+./robustez.sh                       # otros mensajes y bytes alterados (~25 min)
+```
+
+Resultado esperado: H0 con 2 puntos explotables más T1 y T2; H1 sin puntos explotables salvo T2; H2 sin ninguna aceptación.
+
 ## Problemas conocidos
 
 - `cannot read spec file 'nosys.specs'` → falta `arm-none-eabi-newlib`.
 - `No rule to make target 'mupq/common/...'` → falta `git submodule update --init --recursive mupq` dentro de `third_party/pqm4`.
 - `obj/ldscript.ld: No such file` al ejecutar `build.sh` → no se ha compilado pqm4 (paso `make` de la puesta en marcha).
 - Las direcciones de los resultados en `results/` corresponden a `arm-none-eabi-gcc` 13.2.1 y las de `results/gcc16/` a 16.2; `inject.py` las recalcula solo para el binario que compiles.
+- Al reproducir con otro compilador, guarda los resultados en otra carpeta (`./campana.sh results/gcc16`) para no sobrescribir los versionados.

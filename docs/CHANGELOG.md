@@ -4,6 +4,31 @@ Registro de avances de la investigación *Inyección de fallos sobre la
 verificación de firmas PQC en emulación y diseño de contramedidas de software*.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/).
 
+## [2026-12-11]
+### Añadido
+- **Memoria final** (`docs/memoria-final.md`): los 9 puntos del enunciado más impacto
+  organizacional y consideraciones éticas y de divulgación; figura 5
+  (`docs/assets/fig5-mapa-barrido.png`) y registro de uso de IA de diciembre
+  (`docs/assets/registro-ia-diciembre.md`).
+- `experiments/faseC-hardening/campana.sh`: campaña completa (compilación, todas las variantes,
+  coste y versiones de las herramientas) en una sola orden.
+- `experiments/faseC-hardening/robustez.sh` y `results/robustez/`: H0, H1 y H2 con otros cuatro
+  pares mensaje/byte alterado de c̃; mismo patrón de resultados en todos.
+- Barrido de la **decisión del llamador** en H2 (`inject.py --func verify_policy`,
+  `results/results_H2_policy.csv`): ningún salto de instrucción acepta, pero forzar a 0 el retorno
+  de `verify_policy` sí. La doble verificación traslada el punto único, no lo elimina.
+- `fi_target.c`: mensaje (`FI_MSG`) y byte alterado (`FI_ALT_BYTE`) configurables; los valores por
+  defecto generan un código idéntico al de las campañas anteriores.
+- Referencias: Kelassery Valsaraj y Ravi (ePrint 2025/2009); páginas verificadas de Bindel et al.
+  (FDTC 2016) y Ravi et al. (COSADE 2019).
+### Corregido
+- `inject.py`: el barrido no incluía la última instrucción de cada función (el retorno). Campaña
+  completa repetida con gcc 13.2.1: las 1 492 ejecuciones anteriores se reproducen idénticas y
+  cada variante suma su última instrucción (sin veredicto en todas). H0 vuelve a contar 173
+  instrucciones, como en la Fase B.
+- README de la Fase C: la diferencia de 172 frente a 173 instrucciones se debía a esa omisión, no a
+  la constante `.word`.
+
 ## [2026-12-10]
 ### Añadido
 - **Fase C — contramedidas de software** en `experiments/faseC-hardening/`:
@@ -50,9 +75,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/).
   ACEPTADA**; inversión del flag Z en el bucle de comparación (1 fallo) →
   RECHAZADA.
 - Barrido de salto de instrucción sobre las 173 instrucciones de
-  `crypto_sign_verify_ctx`: 145 RECHAZADA, 26 sin veredicto, 2 ACEPTADA
+  `crypto_sign_verify_ctx`: 145 RECHAZADA, 26 CRASH, 2 ACEPTADA
   (`0x4dd0` y `0x4c9e`; esta última por lectura de una c̃ válida residual en
   pila).
+- Reproducción con un segundo compilador (gcc 16.2, Arch Linux) en
+  `results/gcc16/`: mismos veredictos en T1–T3 (`0x4d6c`, retorno, `0x4d6a`);
+  barrido de 174 instrucciones: 146 RECHAZADA, 25 CRASH, 1 TIMEOUT, 2 ACEPTADA
+  (`0x4d6c` y `0x4c36`).
 ### Cambiado
 - Se usa la plataforma `mps2-an386` nativa de `pqm4` (HAL y *linker script*
   propios) en lugar del `startup.c`/`link.ld` de la Fase 0.

@@ -1,0 +1,38 @@
+### baseline @ - (sin inyección): RECHAZADA
+### T1_skip @ 0x242 (salta 'mov.w	r0, #4294967295	@ 0xffffffff'): RECHAZADA
+### T2_reg_r0 @ retorno (fuerza r0=0 al retornar): ACEPTADA
+### SWEEP_skip @ 0x1f8 (salto 1ª ejecución): CRASH
+### SWEEP_skip @ 0x1fa (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x1fc (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x1fe (salto 1ª ejecución): CRASH
+### SWEEP_skip @ 0x200 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x202 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x204 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x206 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x208 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x20c (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x20e (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x212 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x216 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x218 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x21a (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x21e (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x220 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x222 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x224 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x228 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x22a (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x22e (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x230 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x232 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x234 (salto 1ª ejecución): CRASH
+### SWEEP_skip @ 0x236 (salto 1ª ejecución): CRASH
+### SWEEP_skip @ 0x238 (salto 1ª ejecución): CRASH
+### SWEEP_skip @ 0x23a (salto 1ª ejecución): CRASH
+### SWEEP_skip @ 0x23c (salto 1ª ejecución): CRASH
+### SWEEP_skip @ 0x23e (salto 1ª ejecución): CRASH
+### SWEEP_skip @ 0x240 (salto 1ª ejecución): CRASH
+### SWEEP_skip @ 0x242 (salto 1ª ejecución): RECHAZADA
+### SWEEP_skip @ 0x246 (salto 1ª ejecución): TIMEOUT
+### SWEEP_branch @ 0x232 (fuerza salto tomado (-> 0x242)): RECHAZADA
+### SWEEP_branch @ 0x232 (fuerza salto no tomado (-> 0x234)): RECHAZADA

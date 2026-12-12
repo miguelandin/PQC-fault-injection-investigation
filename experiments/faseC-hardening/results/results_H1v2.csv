@@ -222,6 +222,7 @@ SWEEP_skip,0x4e64,salto 1ª ejecución,CRASH
 SWEEP_skip,0x4e68,salto 1ª ejecución,CRASH
 SWEEP_skip,0x4e6c,salto 1ª ejecución,CRASH
 SWEEP_skip,0x4e70,salto 1ª ejecución,CRASH
+SWEEP_skip,0x4e74,salto 1ª ejecución,CRASH
 SWEEP_branch,0x4c00,fuerza salto tomado (-> 0x4e6c),RECHAZADA
 SWEEP_branch,0x4c00,fuerza salto no tomado (-> 0x4c04),RECHAZADA
 SWEEP_branch,0x4c0a,fuerza salto tomado (-> 0x4e6c),RECHAZADA
