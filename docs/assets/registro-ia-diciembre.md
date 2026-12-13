@@ -80,3 +80,26 @@ Continuación de prompts.md (7-11 de noviembre). Todas las horas en hora de Madr
          Verificacion: cifras recalculadas con scripts a partir de los CSV de las Fases B y C
          (gcc 13.2.1, gcc16 y robustez); enlaces del PDF comprobados contra el arbol del
          repositorio; PDF recompilado desde cero con pdflatex.
+- 23:00  Comprobacion de los 30 enlaces del PDF contra la nueva estructura del repositorio
+         (commit f31a830): ninguno roto; dos rutas en texto no coincidian (plan-final.md y el
+         borrador de la memoria). El alumno mueve los ficheros (commit 0dbf368).
+         Tareas con IA: comprobacion automatica de enlaces y rutas.
+
+== 2026-12-13 ==
+- 20:15  Bloque E: propuesta de guion de la presentacion (14 diapositivas, 15 min) con el
+         reparto de tiempos y lo que se dice en cada una.
+         Decisiones del alumno: quitar la diapositiva de cambios de objetivo; mantener la de
+         lecciones del endurecimiento con un enfoque de solucion ("que hace falta para que
+         funcione") en lugar de "lecciones incomodas"; demo grabada corta (1:30-2 min) en
+         lugar de en directo.
+         Tareas con IA: propuesta de guion y de estructura.
+- 20:40  Presentacion (13 diapositivas) montada por la IA a partir del guion validado:
+         textos, tablas, notas del ponente con tiempos y reutilizacion de la figura 5 de la
+         memoria.
+         Decision del alumno: quitar la fecha de la portada.
+         Tareas con IA: redaccion de las diapositivas y maquetacion.
+         Verificacion: cifras tomadas de los resultados de las Fases B y C y de la memoria
+         (2/173, 0/235, +0,05 %, +192 B, x2,00, direcciones de gcc 13.2.1 y gcc 16.2);
+         revision visual de las diapositivas por el alumno.
+         Tareas sin IA: grabacion de la demo en el equipo del alumno (Arch Linux), ensayos
+         cronometrados y exposicion en clase.
