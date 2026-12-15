@@ -103,3 +103,25 @@ Continuación de prompts.md (7-11 de noviembre). Todas las horas en hora de Madr
          revision visual de las diapositivas por el alumno.
          Tareas sin IA: grabacion de la demo en el equipo del alumno (Arch Linux), ensayos
          cronometrados y exposicion en clase.
+
+== 2026-12-14 ==
+- 16:26  Presentacion recortada a unos 10 minutos a peticion del alumno: se elimina la
+         diapositiva "por que ahora" (su idea pasa a una linea en la del problema) y se
+         acortan las notas del ponente con nuevos tiempos.
+         Tareas con IA: reestructuracion y redaccion de las notas.
+
+== 2026-12-15 ==
+- 16:49  Guion de la demo grabada: ordenes de inject.py para H0 y H2 (sin --sweep, salida en
+         /tmp para no sobrescribir resultados) y que narrar. En la diapositiva de la demo se
+         cambia la direccion 0x4dd0 por la instruccion (mov r5,#-1), porque con gcc 16.2 la
+         direccion es otra.
+         Tareas con IA: guion de la demo. Tareas sin IA: grabacion y edicion del video.
+- 17:16  Ayuda para recompilar en el equipo del alumno: el submodulo pqm4 no estaba
+         inicializado; se indican las ordenes para inicializarlo y compilar la plataforma.
+- 17:26  Preguntas del alumno para preparar la defensa: que hace el barrido (--sweep y
+         --branch), que son T1, T2 y T3, viabilidad fisica de T2, que es fi_H0.elf, por que
+         T3 sale RECHAZADA, por que en H2 T1 da CRASH en una de las dos instrucciones
+         (coincide con los resultados de gcc 16.2 de results/gcc16) y por que T3 no existe en
+         H2. Claude marca como suposicion la causa exacta del CRASH, no trazada con GDB.
+         Tareas con IA: explicaciones. Verificacion: contrastadas con los CSV y el README de
+         la Fase C.
